@@ -667,7 +667,7 @@ Repeat the measurement with `cargo run --release --example benchmark -- <train.t
 2. **Node SDK**, on top of the engine. Done. The [release workflow](.github/workflows/release.yml) builds it for each platform.
 3. **Other SDKs**, such as .NET, on top of the same engine. The crate itself is the Rust SDK.
 
-On npm, `sortline` holds the JavaScript and depends on one optional package per platform, such as `sortline-darwin-arm64`, which holds the addon. npm installs only the one that fits. The platforms are macOS, Linux (glibc and musl) and Windows, each for x64 and arm64.
+On npm, `sortline` holds the JavaScript and depends on one optional package per platform, such as `@sortline/node-darwin-arm64`, which holds the addon. npm installs only the one that fits. The platforms are macOS, Linux (glibc and musl) and Windows, each for x64 and arm64.
 
 ```text
 crates/sortline/   engine, crates.io: sortline

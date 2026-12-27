@@ -54,7 +54,7 @@ If publishing fails halfway, use "Re-run failed jobs". Versions that are already
 
 1. Make the GitHub environment `release`, allow only `main`, and add a reviewer.
 2. On crates.io, add `release.yml` with environment `release` as trusted publisher of `sortline`.
-3. Do the same on npm for `sortline` and its platform packages. A package must exist before npm can trust a workflow, so this publishes placeholders first. It needs npm 11.15 or later. npm drops a trusted publisher that is not used within 2 days, so do this shortly before the release.
+3. Do the same on npm for `sortline` and its platform packages, `@sortline/node-<platform>`. You need publish rights in the npm organization `sortline`. A package must exist before npm can trust a workflow, so this publishes placeholders first. It needs npm 11.15 or later. npm drops a trusted publisher that is not used within 2 days, so do this shortly before the release.
 
 ```sh
 cd packages/node

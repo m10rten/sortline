@@ -26,11 +26,11 @@ before(async () => {
   const platform = join(folder, "platform");
   await Promise.all([mkdir(app), mkdir(platform)]);
 
-  const { version } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+  const { version, napi } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
   // The package for this platform holds the addon, as it will on npm.
   const addon = (await readdir(root)).find((file) => file.endsWith(".node"));
   assert.ok(addon, "Run `pnpm build` first.");
-  const name = basename(addon, ".node").replace(".", "-");
+  const name = basename(addon, ".node").replace(`${napi.binaryName}.`, `${napi.packageName}-`);
   // Security checks can hold up the first load of a new binary for seconds, so link to the known
   // one. A link cannot cross disks, a copy can.
   const [from, to] = [join(root, addon), join(platform, addon)];
