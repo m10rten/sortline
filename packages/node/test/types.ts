@@ -3,6 +3,7 @@ import {
   and,
   choice,
   classifier,
+  extract,
   field,
   intent,
   noul,
@@ -14,6 +15,7 @@ import {
   type Candidate,
   type Condition,
   type Decision,
+  type Extracted,
   type Route,
   type RouteName,
   type Router,
@@ -108,6 +110,15 @@ const alone = team.classify("hi");
 expect<Equal<typeof alone, typeof answers.team>>();
 const [part] = team.split(message);
 expect<Equal<typeof part, Part<"billing" | "shipping" | undefined>>>();
+const values = classifier({
+  isRefund: noul({ yes: "I want a refund", no: "no refund" }, { clues: ["lamp"] }),
+  amount: extract.number(["I paid {25}"]),
+  order: extract.text("order {A-1}", { threshold: 0.8 }),
+}).classify(message);
+expect<Equal<typeof values.isRefund, Answer<boolean | undefined>>>();
+expect<Equal<typeof values.amount, Extracted<number>>>();
+expect<Equal<typeof values.amount.value, number | undefined>>();
+expect<Equal<typeof values.order, Extracted<string>>>();
 const fromFile: Record<string, string[]> = {};
 const open = choice(fromFile).classify("hi");
 expect<Equal<typeof open.value, string | undefined>>();
@@ -154,6 +165,8 @@ answers.refund;
 noul({ yes: "I want a refund" });
 // @ts-expect-error a classifier groups questions, not examples
 classifier({ team: { billing: "wrong charge" } });
+// @ts-expect-error a value needs examples
+extract.number();
 // @ts-expect-error nothing to combine
 and();
 // @ts-expect-error a bound is a number or a date

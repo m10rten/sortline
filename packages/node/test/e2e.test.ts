@@ -253,6 +253,77 @@ test("a help desk closes only what an email says is solved", () => {
   }
 });
 
+test("a shop routes an email on what it says and the values in it", () => {
+  const { and, choice, classifier, extract, field, intent, noul, sortline } = sdk;
+  const solved = {
+    yes: ["it works again", "the problem is solved", "that fixed it"],
+    no: ["it still does not work", "the problem is back", "that did not help"],
+  };
+  const read = classifier({
+    team: choice({
+      billing: ["wrong charge on my invoice", "I want a refund", "I was charged twice"],
+      shipping: ["where is my parcel", "my order has not arrived"],
+    }),
+    loginSolved: noul(solved, { clues: ["login", "log in", "password"] }),
+    amount: extract.number(["a refund of {25} euros", "I was charged {25}", "I paid {25}"]),
+    orderId: extract.text(["my order number is {A-1043}", "order {A-1043}"]),
+    name: extract.text(["my name is {Anna de Vries}", "kind regards, {Anna}"]),
+  });
+  const refund = intent.like(["I want a refund", "give me my money back"]);
+  const router = sortline({
+    routes: [
+      { name: "review", when: and(refund, field("amount").gte(500)), priority: 2 },
+      { name: "refund", when: and(refund, field("orderId").isNotNull()), priority: 1 },
+      { name: "track", when: and(field("team").eq("shipping"), field("orderId").isNotNull()) },
+    ],
+    fallback: { name: "human" },
+  });
+  const testcases: [email: string, route: string, values: object][] = [
+    [
+      `Hello,
+
+      On 12/05/2026 I was charged €1,250.00 for order B-2291, but I returned the sofa.
+      I want a refund please. The login problem is solved by the way.
+
+      Kind regards,
+      Marieke van Dam`,
+      "review",
+      { loginSolved: true, amount: 1250, orderId: "B-2291", name: "Marieke van Dam" },
+    ],
+    [
+      `Hi, I paid 40 euros for order C-17 and it is broken. Give me my money back.
+
+      I still can not log in either, resetting my password did not help.`,
+      "refund",
+      { loginSolved: false, amount: 40, orderId: "C-17", name: undefined },
+    ],
+    [
+      `Where is my parcel? My order number is D-88.
+
+      > I was charged 900 euros`,
+      "track",
+      { loginSolved: undefined, amount: undefined, orderId: "D-88", name: undefined },
+    ],
+    [
+      "Where is my parcel?",
+      "human",
+      { loginSolved: undefined, amount: undefined, orderId: undefined, name: undefined },
+    ],
+  ];
+  for (const [indented, route, expected] of testcases) {
+    const text = indented.replace(/^ +/gm, "");
+    const { team, loginSolved, amount, orderId, name } = read.classify(text);
+    const values = {
+      loginSolved: loginSolved.value,
+      amount: amount.value,
+      orderId: orderId.value,
+      name: name.value,
+    };
+    assert.deepEqual(values, expected, text);
+    assert.equal(router.route({ text, team: team.value, ...values }).route, route, text);
+  }
+});
+
 test("a decision survives JSON, for logging or a queue", () => {
   const { sortline, intent } = sdk;
   const router = sortline({ routes: [{ name: "refund", when: intent.like("I want a refund") }] });

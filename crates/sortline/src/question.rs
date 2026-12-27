@@ -4,7 +4,7 @@ use std::{collections::HashSet, fmt};
 
 use crate::{
     Classifier, DEFAULT_THRESHOLD, Error, Intent, clash,
-    text::{clauses, without_quotes},
+    text::{Token, clauses, without_quotes},
 };
 
 /// The labels that a question chooses from.
@@ -17,6 +17,9 @@ pub struct QuestionConfig {
     /// Gives no label when more than one reaches the threshold, for labels that contradict each
     /// other, such as "yes" and "no".
     pub exclusive: bool,
+    /// Words or phrases that tell what the question is about, such as "invoice". With these, only
+    /// what a message says about them counts.
+    pub clues: Vec<String>,
     /// Extra groups of words or phrases that mean the same.
     pub synonyms: Vec<Vec<String>>,
 }
@@ -27,6 +30,7 @@ impl Default for QuestionConfig {
             labels: Vec::new(),
             threshold: DEFAULT_THRESHOLD,
             exclusive: false,
+            clues: Vec::new(),
             synonyms: Vec::new(),
         }
     }
@@ -51,6 +55,8 @@ pub enum QuestionError {
         /// The phrase as given.
         phrase: String,
     },
+    /// This clue has no words.
+    EmptyClue(String),
     /// The threshold is not between 0 and 1.
     InvalidThreshold,
     /// Labels that overlap. All of them.
@@ -76,6 +82,7 @@ impl fmt::Display for QuestionError {
             Self::EmptyPhrase { label, phrase } => {
                 write!(f, "Label {label:?} has a phrase without words: {phrase:?}.")
             }
+            Self::EmptyClue(clue) => write!(f, "Clue {clue:?} has no words."),
             Self::InvalidThreshold => write!(f, "The threshold must be between 0 and 1."),
             Self::Clashes(clashes) => {
                 let lines: Vec<String> = clashes.iter().map(ToString::to_string).collect();
@@ -155,6 +162,8 @@ pub struct Question {
     labels: Vec<String>,
     threshold: f64,
     exclusive: bool,
+    /// The words of each clue.
+    clues: Vec<Vec<Token>>,
 }
 
 impl Question {
@@ -189,6 +198,17 @@ impl Question {
                     phrase,
                 },
             })?;
+        let mut clues = Vec::new();
+        for clue in config.clues {
+            let mut words = classifier.analyzer.words(&clue);
+            if words.iter().any(|word| !word.common) {
+                words.retain(|word| !word.common);
+            }
+            if words.is_empty() {
+                return Err(QuestionError::EmptyClue(clue));
+            }
+            clues.push(words);
+        }
         let shared_example = clash::shared_example(&intents, &classifier);
         let mut clashes = Vec::new();
         for b in 0..labels.len() {
@@ -210,6 +230,7 @@ impl Question {
             labels,
             threshold,
             exclusive: config.exclusive,
+            clues,
         })
     }
 
@@ -245,8 +266,41 @@ impl Question {
     }
 
     /// The label that fits the message best, if any reaches the threshold.
+    ///
+    /// With clues, it reads the sentences that have one. When these fit no label, it also reads the
+    /// sentence after each: "About the invoice. It is solved."
     #[must_use]
     pub fn classify(&self, message: &str) -> Answer<'_> {
+        if self.clues.is_empty() {
+            return self.answer(message);
+        }
+        let own = without_quotes(message);
+        let clauses = clauses(&own).concat();
+        let has_clue: Vec<bool> = clauses.iter().map(|text| self.has_clue(text)).collect();
+        let read = |reads: &dyn Fn(usize) -> bool| {
+            let clauses = clauses.iter().enumerate();
+            let text: String = clauses
+                .filter(|(i, _)| reads(*i))
+                .map(|(_, c)| *c)
+                .collect();
+            self.answer(&text)
+        };
+        let answer = read(&|i| has_clue[i]);
+        if answer.scores[0].confidence >= self.threshold {
+            return answer;
+        }
+        read(&|i| has_clue[i] || (i > 0 && has_clue[i - 1]))
+    }
+
+    fn has_clue(&self, text: &str) -> bool {
+        let words = self.classifier.analyzer.words(text);
+        self.clues.iter().any(|clue| {
+            let mut clue = clue.iter();
+            clue.all(|part| words.iter().any(|word| word.term == part.term))
+        })
+    }
+
+    fn answer(&self, message: &str) -> Answer<'_> {
         let text = self.classifier.analyzer.message(message);
         let result = self.classifier.score(&text);
         let mut scores: Vec<Score<'_>> = self

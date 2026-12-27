@@ -217,6 +217,11 @@ impl Analyzer {
         self.message(strip_description(text))
     }
 
+    /// Analyses words that are not a message on their own.
+    pub fn words(&self, text: &str) -> Vec<Token> {
+        self.tokens(&self.split(text).1)
+    }
+
     /// Splits into words, expands contractions and stems.
     fn split(&self, text: &str) -> (Vec<String>, Vec<Raw>) {
         let text = text.replace(['\u{2019}', '\u{2018}', '`'], "'");

@@ -42,9 +42,9 @@ pub(crate) struct Phrase {
 /// A weighted feature of a text, and the token it starts at.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Feature {
-    id: u32,
-    value: f64,
-    token: usize,
+    pub id: u32,
+    pub value: f64,
+    pub token: usize,
 }
 
 #[derive(Debug)]
@@ -332,7 +332,7 @@ impl Model {
 }
 
 /// Adds a feature. One that repeats counts once, at its strongest.
-fn push(features: &mut Vec<Feature>, feature: Feature) {
+pub(crate) fn push(features: &mut Vec<Feature>, feature: Feature) {
     match features.iter_mut().find(|known| known.id == feature.id) {
         Some(known) if feature.value.abs() > known.value.abs() => known.value = feature.value,
         Some(_) => {}
@@ -341,7 +341,7 @@ fn push(features: &mut Vec<Feature>, feature: Feature) {
 }
 
 /// Conjugate gradients on the regularised least-squares problem. Buffers are reused per intent.
-struct Solver<'a> {
+pub(crate) struct Solver<'a> {
     rows: &'a [Vec<Feature>],
     used: Vec<bool>,
     solution: Vec<f64>,
@@ -352,7 +352,7 @@ struct Solver<'a> {
 }
 
 impl<'a> Solver<'a> {
-    fn new(rows: &'a [Vec<Feature>], features: usize) -> Self {
+    pub fn new(rows: &'a [Vec<Feature>], features: usize) -> Self {
         Self {
             rows,
             used: vec![true; rows.len()],
@@ -365,7 +365,7 @@ impl<'a> Solver<'a> {
     }
 
     /// Weights that score rows of the target near 1 and others near 0. Rows without one are left out.
-    fn solve(&mut self, target: impl Fn(usize) -> Option<bool>) -> &[f64] {
+    pub fn solve(&mut self, target: impl Fn(usize) -> Option<bool>) -> &[f64] {
         self.solution.fill(0.0);
         for row in 0..self.rows.len() {
             let target = target(row);

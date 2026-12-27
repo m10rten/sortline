@@ -10,6 +10,7 @@ with would you your yours yes";
 
 /// Contractions, with and without the apostrophe.
 pub(crate) const CONTRACTIONS: &[(&str, &str)] = &[
+    ("name's", "name is"),
     ("can't", "can not"),
     ("cant", "can not"),
     ("cannot", "can not"),
@@ -89,6 +90,83 @@ pub(crate) const NEGATION_STOPS: &[&str] = &[
 
 /// Words that can start a clause about something else: "the login works, but the export fails".
 pub(crate) const CONTRASTS: &[&str] = &["but", "however", "although", "though", "whereas", "while"];
+
+/// Small words inside a name: "Anna de Vries".
+pub(crate) const NAME_PARTICLES: &[&str] = &[
+    "de", "den", "der", "van", "von", "la", "le", "du", "da", "di", "of", "the",
+];
+
+/// Names with a capital that name no person, place or thing.
+pub(crate) const DATES: &[&str] = &[
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+];
+
+/// Words that are written with a full stop: "order no. 12".
+pub(crate) const ABBREVIATIONS: &[&str] = &[
+    "no", "nr", "ref", "approx", "mr", "mrs", "ms", "dr", "st", "inv", "acc", "max", "min",
+];
+
+/// Words that say the same about the value next to them, with the word they are read as.
+pub(crate) const SAME_CLUES: &[(&[&str], &str)] = &[
+    (
+        &[
+            "euro", "euros", "eur", "dollar", "dollars", "usd", "pound", "pounds", "gbp", "cad",
+            "aud", "chf", "bucks", "quid",
+        ],
+        "currency",
+    ),
+    (&["nr", "num"], "number"),
+];
+
+/// Numbers as words. "hundred" and up multiply what is in front of them.
+pub(crate) const NUMBERS: &[(&str, f64)] = &[
+    ("zero", 0.0),
+    ("one", 1.0),
+    ("two", 2.0),
+    ("three", 3.0),
+    ("four", 4.0),
+    ("five", 5.0),
+    ("six", 6.0),
+    ("seven", 7.0),
+    ("eight", 8.0),
+    ("nine", 9.0),
+    ("ten", 10.0),
+    ("eleven", 11.0),
+    ("twelve", 12.0),
+    ("thirteen", 13.0),
+    ("fourteen", 14.0),
+    ("fifteen", 15.0),
+    ("sixteen", 16.0),
+    ("seventeen", 17.0),
+    ("eighteen", 18.0),
+    ("nineteen", 19.0),
+    ("twenty", 20.0),
+    ("thirty", 30.0),
+    ("forty", 40.0),
+    ("fifty", 50.0),
+    ("sixty", 60.0),
+    ("seventy", 70.0),
+    ("eighty", 80.0),
+    ("ninety", 90.0),
+];
 
 /// Who a description is about: "user says hello".
 pub(crate) const SUBJECTS: &[&str] = &[

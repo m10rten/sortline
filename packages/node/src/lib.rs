@@ -1,10 +1,14 @@
-//! Lets JavaScript create routers and questions, and use them on messages. Its only caller is `index.ts`, which has
+//! Lets JavaScript create routers, questions and extractors, and use them on messages. Its only caller is `index.ts`, which has
 //! the public interface and checks what users pass.
 
-use napi::{Error, Result, Status, bindgen_prelude::Either4};
+use napi::{
+    Error, Result, Status,
+    bindgen_prelude::{Either, Either4},
+};
 use napi_derive::napi;
 use sortline::{
-    Condition, Config, Field, Input, Intent, Question, Route, Router, Value, and, field, not, or,
+    Condition, Config, Extractor, Field, Input, Intent, Question, Route, Router, Value, ValueKind,
+    and, field, not, or,
 };
 
 /// `None` is null.
@@ -127,6 +131,7 @@ pub struct QuestionConfig {
     pub labels: Vec<LabelConfig>,
     pub threshold: Option<f64>,
     pub exclusive: Option<bool>,
+    pub clues: Option<Vec<String>>,
     pub synonyms: Option<Vec<Vec<String>>>,
 }
 
@@ -173,6 +178,7 @@ impl NativeQuestion {
                 .collect(),
             threshold: config.threshold.unwrap_or(defaults.threshold),
             exclusive: config.exclusive.unwrap_or(defaults.exclusive),
+            clues: config.clues.unwrap_or_default(),
             synonyms: config.synonyms.unwrap_or_default(),
         })
         .map_err(|error| invalid(error.to_string()))?;
@@ -210,6 +216,60 @@ impl From<sortline::Answer<'_>> for Answer {
                 })
                 .collect(),
         }
+    }
+}
+
+#[napi(object)]
+pub struct ExtractorConfig {
+    /// Takes a number, or else text.
+    pub number: bool,
+    pub examples: Vec<String>,
+    pub threshold: Option<f64>,
+    pub synonyms: Option<Vec<Vec<String>>>,
+}
+
+#[napi(object)]
+pub struct Extracted {
+    pub value: Either<String, f64>,
+    pub text: String,
+    pub confidence: f64,
+}
+
+#[napi]
+pub struct NativeExtractor {
+    extractor: Extractor,
+}
+
+#[napi]
+impl NativeExtractor {
+    #[napi(constructor, catch_unwind)]
+    pub fn new(config: ExtractorConfig) -> Result<Self> {
+        let kind = if config.number {
+            ValueKind::Number
+        } else {
+            ValueKind::Text
+        };
+        let defaults = sortline::ExtractorConfig::new(kind, config.examples);
+        let extractor = Extractor::new(sortline::ExtractorConfig {
+            threshold: config.threshold.unwrap_or(defaults.threshold),
+            synonyms: config.synonyms.unwrap_or_default(),
+            ..defaults
+        })
+        .map_err(|error| invalid(error.to_string()))?;
+        Ok(Self { extractor })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn extract(&self, text: String) -> Option<Extracted> {
+        let found = self.extractor.extract(&text)?;
+        Some(Extracted {
+            value: match found.value {
+                Value::Number(number) => Either::B(number),
+                _ => Either::A(found.text.clone()),
+            },
+            text: found.text,
+            confidence: found.confidence,
+        })
     }
 }
 

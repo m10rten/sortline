@@ -101,6 +101,24 @@ test("options apply to one question", () => {
   assert.equal(taught.value, "stock");
 });
 
+test("clues tell what a question is about", () => {
+  const examples = {
+    yes: ["it works again", "the problem is solved"],
+    no: ["it still does not work", "the problem is back"],
+  };
+  const text = "The problem with the invoice is solved, thanks. The lamp still does not work.";
+  const { all, invoice, lamp, chair } = classifier({
+    all: noul(examples),
+    invoice: noul(examples, { clues: "invoice" }),
+    lamp: noul(examples, { clues: ["lamp", "bulb"] }),
+    chair: noul(examples, { clues: ["chair"] }),
+  }).classify(text);
+  assert.deepEqual(
+    [all.value, invoice.value, lamp.value, chair.value],
+    [undefined, true, false, undefined],
+  );
+});
+
 test("rejects unusable questions", () => {
   const testcases: [() => unknown, RegExp][] = [
     [() => choice({}), /at least one label/],
@@ -110,6 +128,8 @@ test("rejects unusable questions", () => {
     [() => choice({ a: "hi" }, { threshold: 2 }), /between 0 and 1/],
     [() => choice({ a: "cancel it", b: "cancel it" }), /"a" and "b" clash: both match "cancel it"/],
     [() => noul(untyped({ yes: "I agree" })), /"no" takes phrases as strings/],
+    [() => choice({ a: "hi" }, { clues: ["?"] }), /Clue "\?" has no words/],
+    [() => choice({ a: "hi" }, { clues: untyped([1]) }), /clues of choice\(\) takes phrases/],
     [() => classifier({}), /needs questions/],
     [() => classifier({ team: untyped({ a: "hi" }) }), /"team" must be a question/],
   ];

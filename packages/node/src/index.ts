@@ -122,6 +122,8 @@ export type Examples = string | readonly string[];
 export interface QuestionOptions {
   /** Confidence a label needs. */
   readonly threshold?: number;
+  /** What the question is about, such as "invoice". Then only what a message says about it counts. */
+  readonly clues?: Examples;
   readonly synonyms?: readonly (readonly string[])[];
 }
 
@@ -131,11 +133,33 @@ export interface Question<V> {
   split(input: string | RouteInput): Part<V>[];
 }
 
-export type Questions = Readonly<Record<string, Question<unknown>>>;
+export interface ExtractOptions {
+  /** Confidence a value needs. */
+  readonly threshold?: number;
+  readonly synonyms?: readonly (readonly string[])[];
+}
+
+/** Takes a value out of a message. */
+export interface Extractor<V> {
+  classify(input: string | RouteInput): Extracted<V>;
+}
+
+export interface Extracted<V> {
+  /** Undefined when the message does not have it. */
+  readonly value: V | undefined;
+  /** The value as written, such as "€1,250". */
+  readonly text: string | undefined;
+  /** How well the words around the value fit the examples, or 0 without a value. */
+  readonly confidence: number;
+}
+
+export type Questions = Readonly<
+  Record<string, Question<unknown> | Extractor<unknown>>
+>;
 
 export interface Classifier<Q extends Questions> {
   classify(input: string | RouteInput): {
-    readonly [K in keyof Q]: Answer<Q[K] extends Question<infer V> ? V : never>;
+    readonly [K in keyof Q]: ReturnType<Q[K]["classify"]>;
   };
 }
 
@@ -303,14 +327,29 @@ export function noul(
   );
 }
 
-/** Groups questions, to ask them all about the same message. */
+/**
+ * Takes values out of a message, by the words around them. An example has the value in braces,
+ * such as "my order number is {A-1043}", or only has the words next to it, such as "order number".
+ */
+export const extract = Object.freeze({
+  /** Takes a number, such as an amount. */
+  number(examples: Examples, options?: ExtractOptions): Extractor<number> {
+    return new NativeExtractor<number>("extract.number()", true, examples, options);
+  },
+  /** Takes text, such as a name or an id. The value of an example shows what it looks like. */
+  text(examples: Examples, options?: ExtractOptions): Extractor<string> {
+    return new NativeExtractor<string>("extract.text()", false, examples, options);
+  },
+});
+
+/** Groups questions and values, to get them all from the same message. */
 export function classifier<const Q extends Questions>(questions: Q): Classifier<Q> {
   const entries = Object.entries(questions ?? {});
   if (entries.length === 0) throw new SortlineConfigError("classifier() needs questions.");
   for (const [name, question] of entries) {
     if (typeof question?.classify !== "function") {
       throw new SortlineConfigError(
-        `Question ${JSON.stringify(name)} must be a question, such as choice() or noul().`,
+        `Question ${JSON.stringify(name)} must be a question, such as choice(), noul() or extract.text().`,
       );
     }
   }
@@ -331,7 +370,7 @@ class NativeQuestion<V> implements Question<V> {
     owner: string,
     labels: Readonly<Record<string, Examples>>,
     exclusive: boolean,
-    { threshold, synonyms }: QuestionOptions = {},
+    { threshold, clues = [], synonyms }: QuestionOptions = {},
     toValue: (label: string | undefined) => V,
   ) {
     const config = {
@@ -341,6 +380,7 @@ class NativeQuestion<V> implements Question<V> {
       })),
       threshold,
       exclusive,
+      clues: toPhrases(clues, `The clues of ${owner}`),
       synonyms: synonyms?.map((group) => [...group]),
     };
     this.#native = create(() => new native.NativeQuestion(config));
@@ -358,6 +398,32 @@ class NativeQuestion<V> implements Question<V> {
 
   #answer({ label, confidence, scores }: NativeAnswer): Answer<V> {
     return { value: this.#toValue(label), confidence, scores };
+  }
+}
+
+class NativeExtractor<V extends string | number> implements Extractor<V> {
+  readonly #native;
+
+  constructor(
+    owner: string,
+    number: boolean,
+    examples: Examples,
+    { threshold, synonyms }: ExtractOptions = {},
+  ) {
+    const config = {
+      number,
+      examples: toPhrases(examples, owner),
+      threshold,
+      synonyms: synonyms?.map((group) => [...group]),
+    };
+    this.#native = create(() => new native.NativeExtractor(config));
+  }
+
+  classify(input: string | RouteInput): Extracted<V> {
+    const found = this.#native.extract(toInput(input).text);
+    if (!found) return { value: undefined, text: undefined, confidence: 0 };
+    // The engine gives a number or a string. Which one is up to `number`.
+    return { ...found, value: found.value as V };
   }
 }
 

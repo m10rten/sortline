@@ -524,6 +524,88 @@ for (const part of topic.split(email)) {
 - **A sentence without a label** belongs to the part before it. In front of the first label it is a part of its own, with the value `undefined`, such as a greeting. "It works again! Now about the export" does not count as a solved export.
 - **A label can come back.** An email that returns to its first subject gives two parts with that label.
 
+### What a question is about
+
+When you know the subjects, name them with `clues`. The question then only reads what a message says about them:
+
+```ts
+const examples = {
+  yes: ["it works again", "the problem is solved"],
+  no: ["it still does not work", "that did not help"],
+};
+
+const status = classifier({
+  login: noul(examples, { clues: ["login", "log in", "password"] }),
+  export: noul(examples, { clues: ["export"] }),
+});
+
+const { login, export: exported } = status.classify("The login works again, thanks. The export still does not work.");
+
+login.value;    // true
+exported.value; // false
+```
+
+- **Clues are optional**, on `choice` and `noul`. A clue is a word or a phrase. Of a phrase, all words must be in the sentence, in any order. Other word forms and synonyms count.
+- **It reads the sentences with a clue.** When these fit no label, it also reads the sentence after each: "I looked at the invoice. It is solved now."
+- **Without a clue in the message** the value is `undefined`, however clear the rest is.
+- **Clues or `split`?** Use clues for subjects you ask about by name. Use `split` to find out which subjects a message has.
+
+### Taking values from a message
+
+`extract` takes a number or a piece of text out of a message. Put the value of an example in braces:
+
+```ts
+import { classifier, extract } from "sortline";
+
+const values = classifier({
+  amount: extract.number(["a refund of {25} euros", "I paid {25}"]),
+  orderId: extract.text(["my order number is {A-1043}", "order {A-1043}"]),
+  name: extract.text(["my name is {Anna de Vries}"]),
+});
+
+const { amount, orderId, name } = values.classify("I paid €1,250 for order B-2291");
+
+amount.value;  // 1250
+amount.text;   // "€1,250"
+orderId.value; // "B-2291"
+name.value;    // undefined
+```
+
+An extract also works alone, with `amount.classify(text)`, and next to `choice` and `noul` in one classifier.
+
+- **The words around the value are required.** They are the clues that tell an amount from an order number, so `"{25}"` alone throws. An example without braces, such as `"order number"`, is only a clue: the value is on either side of it.
+- **Confidence** is how well the words around the value fit all examples together, on both sides. Close words count most. Unknown words next to the value lower it, and clues in another sentence do not count. Below the threshold the value is `undefined`.
+- **It knows places, not kinds.** The engine learns where a value stands, not what it means. When a message has another kind of value in the same place, that is what you get: `"the weather in {Paris}"` also finds "Texas". Check a value against your own list when that matters.
+- **One value.** The best fit wins, or the first of equals. To get a value per subject, `split` the message first.
+- **Numbers** can be written as `1,250.50`, `1.250,50`, `€40`, `25kg`, `5k` or `two hundred and ten`. `1,250` is a thousand and `12,50` is a decimal. Dates such as `12/05/2026`, times and ids such as `A-1043` are not numbers. All currencies count as the same clue, and the value does not tell which one it was. That is in `text`.
+- **Text looks like the example.** A value with a digit, such as `{A-1043}`, only finds values with a digit. With a capital, such as `{Anna}`, it only finds names with a capital, so use `{anna}` to accept both. An address with `@` only finds those. With empty braces, `{}`, a value must stand out: a digit, a capital inside the sentence, or quotation marks.
+- **Length.** A name goes on while its words have capitals, as in "Jan van der Berg". Other text has at most as many words as the example.
+
+To route on a value, pass it as a field:
+
+```ts
+const router = sortline({
+  routes: [
+    { name: "refund-review", when: and(refund, field("amount").gte(500)), priority: 1 },
+    { name: "refund", when: and(refund, field("orderId").isNotNull()) },
+  ],
+  fallback: { name: "ask" },
+});
+
+const { amount, orderId } = values.classify(text);
+router.route({ text, amount: amount.value, orderId: orderId.value });
+```
+
+**When a value is missing.** Every value is optional: `value` and `text` are `undefined` when the message does not have it, and the type says so. Give a default with `??`, or ask for it:
+
+```ts
+const quantity = values.classify(text).amount.value ?? 1;
+
+if (orderId.value === undefined) askForOrderNumber();
+```
+
+In a router, `field("orderId").isNull()` matches a missing value.
+
 ### With a router
 
 Use a router when each message goes to one place. Use questions when you need facts, to store, filter or decide with. To route on the answers, pass them as fields:
@@ -561,11 +643,35 @@ export function noul(
 ): Question<boolean | undefined>;
 
 export type Examples = string | readonly string[];
-export type Questions = Readonly<Record<string, Question<unknown>>>;
+export type Questions = Readonly<
+  Record<string, Question<unknown> | Extractor<unknown>>
+>;
 
 export interface QuestionOptions {
   readonly threshold?: number;
+  readonly clues?: Examples;
   readonly synonyms?: readonly (readonly string[])[];
+}
+
+export const extract: {
+  number(examples: Examples, options?: ExtractOptions): Extractor<number>;
+  text(examples: Examples, options?: ExtractOptions): Extractor<string>;
+};
+
+export interface ExtractOptions {
+  readonly threshold?: number;
+  readonly synonyms?: readonly (readonly string[])[];
+}
+
+export interface Extractor<V> {
+  classify(input: string | RouteInput): Extracted<V>;
+}
+
+export interface Extracted<V> {
+  readonly value: V | undefined;
+  /** The value as written. */
+  readonly text: string | undefined;
+  readonly confidence: number;
 }
 
 export interface Question<V> {
@@ -575,7 +681,7 @@ export interface Question<V> {
 
 export interface Classifier<Q extends Questions> {
   classify(input: string | RouteInput): {
-    readonly [K in keyof Q]: Answer<Q[K] extends Question<infer V> ? V : never>;
+    readonly [K in keyof Q]: ReturnType<Q[K]["classify"]>;
   };
 }
 
@@ -601,6 +707,7 @@ export interface Score {
 
 - A scale, such as calm, annoyed, furious. The levels have an order, but scores for words do not. `choice` with those labels works, without the order.
 - A question that returns every label that applies, such as tags. Filter `scores` of a `choice` with a limit of your own. Subjects in sentences of their own also come out of `split`.
+- Every value of one kind, such as all amounts in a message, or a value that a regex describes.
 - An answer that is always given. The highest score is in `scores` if you want to guess.
 
 ## Errors
@@ -615,6 +722,8 @@ Configuration is checked when the condition, question or router is created, so a
 - Routes that clash or can never win, see [Clash detection](#clash-detection)
 - An operand type the operator does not support
 - A question without labels, a label without a name or examples, or labels that clash
+- A clue without words
+- An `extract` example without words next to the value, with more than one value, or with a value that is not a number for `extract.number`
 - A classifier without questions
 
 Routing and classifying do not throw on unexpected field values. An input without a `text` string is a mistake in the calling code and throws a `TypeError`.
@@ -771,7 +880,7 @@ Three principles decide every trade-off, in this order: stable, small, light.
 
 **Small bundle**
 
-- The addon for macOS on Apple Silicon, English knowledge included, is 849 kB, or 398 kB gzipped. Users download only the one for their platform.
+- The addon for macOS on Apple Silicon, English knowledge included, is 981 kB, or 471 kB gzipped. Users download only the one for their platform.
 - Language knowledge is plain data, separate from the logic, so another language can be added without growing the default bundle.
 
 **Light on the CPU**
@@ -845,6 +954,24 @@ The right intent is on top for 158 of the 250. The others need an example that r
 
 **Emails.** 26 emails, of which 7 with a quoted reply, were asked whether a problem is solved (yes, no or unclear), with three examples per side. 23 answers are right, and the other 3 are unclear. Of 13 emails about several subjects, `split` with `noul` gets every subject right in 10. The other 3 miss an outcome and get none wrong. These emails were written for this project and used while building it, so expect less on other text.
 
+**Values.** [SNIPS](https://github.com/sonos/nlu-benchmark) has requests to a voice assistant with every value marked. Per value, the engine learned 20 examples from the training split and read the validation split, which was not used for tuning. The last column counts messages without the value that got one:
+
+| Value                     | Right | Wrong | Missed | Found when absent |
+| ------------------------- | ----- | ----- | ------ | ----------------- |
+| Party size                | 98%   | 0%    | 2%     | 4%                |
+| Best rating               | 98%   | 2%    | 0%     | 44%               |
+| Rating                    | 76%   | 8%    | 16%    | not measured      |
+| Restaurant name           | 68%   | 18%   | 14%    | 24%               |
+| City of a restaurant      | 64%   | 15%   | 21%    | 52%               |
+| Playlist                  | 63%   | 26%   | 11%    | not measured      |
+| City of a weather report  | 57%   | 38%   | 5%     | 66%               |
+| Movie                     | 54%   | 24%   | 21%    | 19%               |
+| Artist                    | 46%   | 13%   | 41%    | 22%               |
+
+A city is often found when absent because the message names a state, a country or a park in the same place. Support messages written by someone who had not seen the engine, with three or four examples per value and 8 messages that have it: city 75%, invoice number 75%, order number 62%, amount 62%, customer name 12% and quantity 12% right. Too few for precise numbers, but enough to tell: test with your own messages, and give more examples for names and free text.
+
+**Clues.** `noul` with `clues` and three examples per side mostly stays silent on text from others: of 42 outcomes, 6 were right, 3 were the opposite and 33 were unclear. On 78 questions about a subject without an outcome, it wrongly gave one once. Add examples in the words of your own users.
+
 **Log events.** [LogHub](https://github.com/logpai/loghub) has 2,000 lines from each of 16 systems, labelled with their event type. The engine learned two lines per event and had to recognise others with different values. "Unrelated" are lines of events it was not taught. Half the systems were used for tuning:
 
 | Systems                 | Text         | Routed | Right when routed | Unrelated messages stopped |
@@ -877,5 +1004,4 @@ packages/node/     Node SDK, npm: sortline
 - Handler return values from `dispatch`
 - `intent.like` on a field other than `text`
 - Loading routes from JSON or YAML
-- Capturing values from text, such as an order number
 - Language knowledge for languages other than English. Until then they match on literal words, typos, and your own synonyms

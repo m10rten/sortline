@@ -11,6 +11,7 @@ A small TypeScript app that reads support tickets, decides where each one goes, 
 | [src/large.ts](src/large.ts)     | A second app: a service desk with 512 intents, read from [data](data) |
 | [src/lazy.ts](src/lazy.ts)       | The same service desk, where each department loads when it is first needed |
 | [src/questions.ts](src/questions.ts) | Asks questions about a message with `choice`, `noul` and `classifier` |
+| [src/values.ts](src/values.ts) | Takes values out of emails with `extract`, and routes on them |
 
 ## Run it
 
@@ -51,6 +52,10 @@ It works on words, not on meaning. "any idea when it gets here?" shares too few 
 `pnpm demo:questions` does not route. It asks which team a message is for (`choice`), whether a customer's problem is solved (`noul`), and two questions at once (`classifier`). The app then decides what to do with the answers.
 
 An answer can be unclear: its value is `undefined` when no label scores high enough. Decide what your app does then. The example leaves the ticket open, asks a person, or asks the customer.
+
+## Values
+
+`pnpm demo:values` takes an amount, an order number and a name out of emails, and routes on them: a refund of 500 or more goes to `refund-review`. It also asks one question about two subjects, with `clues`: the login is solved, the export is not.
 
 ## Many intents
 

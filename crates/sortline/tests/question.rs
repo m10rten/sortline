@@ -294,6 +294,65 @@ fn splits_a_message_about_several_labels() {
 }
 
 #[test]
+fn clues_tell_what_the_question_is_about() {
+    let solved = |clues: &[&str]| {
+        Question::new(QuestionConfig {
+            labels: vec![
+                (
+                    "yes".into(),
+                    Intent::new(["it works again", "the problem is solved", "that fixed it"]),
+                ),
+                (
+                    "no".into(),
+                    Intent::new(["it still does not work", "the problem is back"]),
+                ),
+            ],
+            exclusive: true,
+            clues: clues.iter().map(|&clue| clue.into()).collect(),
+            ..QuestionConfig::default()
+        })
+    };
+    let mixed = "Hi,\n\nThe problem with the invoices is solved, thanks. The lamp still does not work.\n\nAnna";
+    let next = "I looked at the invoice. It is solved now. The lamp is another story.";
+    let testcases: &[(&[&str], &str, Option<&str>)] = &[
+        (&[], mixed, None),
+        (&["invoice"], mixed, Some("yes")),
+        (&["lamp"], mixed, Some("no")),
+        (&["lamp", "invoice"], mixed, None),
+        (&["chair"], mixed, None),
+        (&["invoice"], next, Some("yes")),
+        (&["lamp"], next, None),
+        (
+            &["invoice"],
+            "The lamp still does not work, but the invoice is solved",
+            Some("yes"),
+        ),
+        (
+            &["desk lamp"],
+            "The desk is solved. The desk lamp still does not work",
+            Some("no"),
+        ),
+        (
+            &["lamp"],
+            "It is solved\n\n> the lamp still does not work",
+            None,
+        ),
+    ];
+    for (clues, message, expected) in testcases {
+        let question = solved(clues).unwrap();
+        assert_eq!(
+            question.classify(message).label,
+            *expected,
+            "{clues:?} {message}"
+        );
+    }
+    assert_eq!(
+        solved(&["?"]).unwrap_err(),
+        QuestionError::EmptyClue("?".into())
+    );
+}
+
+#[test]
 fn exclusive_labels_can_contradict() {
     let labels: Labels<'_> = &[
         ("yes", &["it works again", "the problem is solved"]),
