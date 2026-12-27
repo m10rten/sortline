@@ -112,6 +112,42 @@ export interface Field {
   isNotNull(): Condition;
 }
 
+export type Examples = string | readonly string[];
+
+export interface QuestionOptions {
+  /** Confidence a label needs. */
+  readonly threshold?: number;
+  readonly synonyms?: readonly (readonly string[])[];
+}
+
+export interface Question<V> {
+  classify(input: string | RouteInput): Answer<V>;
+}
+
+export type Questions = Readonly<Record<string, Question<unknown>>>;
+
+export interface Classifier<Q extends Questions> {
+  classify(input: string | RouteInput): {
+    readonly [K in keyof Q]: Answer<Q[K] extends Question<infer V> ? V : never>;
+  };
+}
+
+export interface Answer<V> {
+  readonly value: V;
+  /** Score of the chosen label, or 0 without one. */
+  readonly confidence: number;
+  /** Every label, highest score first. */
+  readonly scores: readonly Score[];
+}
+
+export interface Score {
+  /** For `noul`: "yes" or "no". */
+  readonly label: string;
+  readonly confidence: number;
+  /** Deciding words. */
+  readonly terms: readonly string[];
+}
+
 export class SortlineConfigError extends Error {
   override name = "SortlineConfigError";
 }
@@ -157,16 +193,15 @@ export function not(condition: Condition): Condition {
 export const intent = Object.freeze({
   /** Matches when the text expresses what the examples say. */
   like(
-    examples: string | readonly string[],
+    examples: Examples,
     { unlike = [], threshold }: IntentOptions = {},
   ): Condition {
-    const phrases = typeof examples === "string" ? [examples] : examples;
-    for (const list of [phrases, unlike]) {
-      if (!Array.isArray(list) || !list.every((phrase) => typeof phrase === "string")) {
-        throw new SortlineConfigError("intent.like() takes phrases as strings.");
-      }
-    }
-    return new NodeCondition({ kind: "intent", examples: [...phrases], unlike: [...unlike], threshold });
+    return new NodeCondition({
+      kind: "intent",
+      examples: toPhrases(examples, "intent.like()"),
+      unlike: toPhrases(unlike, "intent.like()"),
+      threshold,
+    });
   },
 });
 
@@ -236,6 +271,92 @@ export function sortline<const R extends readonly Route[], const F extends strin
   return new NativeRouter(config) as unknown as Router<RouteName<R[number]>, F>;
 }
 
+/** Asks which one of the labels fits a message. Learns from the examples of each label. */
+export function choice<const L extends string>(
+  labels: Readonly<Record<L, Examples>>,
+  options?: QuestionOptions,
+): Question<L | undefined> {
+  // The engine knows labels as strings only. They are the ones in `labels`.
+  return new NativeQuestion("choice()", labels, options, (label) => label as L | undefined);
+}
+
+/** Asks a yes or no question. Learns from examples of both answers. */
+export function noul(
+  examples: { readonly yes: Examples; readonly no: Examples },
+  options?: QuestionOptions,
+): Question<boolean | undefined> {
+  const labels = { yes: examples?.yes, no: examples?.no };
+  return new NativeQuestion("noul()", labels, options, (label) =>
+    label === undefined ? undefined : label === "yes",
+  );
+}
+
+/** Groups questions, to ask them all about the same message. */
+export function classifier<const Q extends Questions>(questions: Q): Classifier<Q> {
+  const entries = Object.entries(questions ?? {});
+  if (entries.length === 0) throw new SortlineConfigError("classifier() needs questions.");
+  for (const [name, question] of entries) {
+    if (typeof question?.classify !== "function") {
+      throw new SortlineConfigError(
+        `Question ${JSON.stringify(name)} must be a question, such as choice() or noul().`,
+      );
+    }
+  }
+  return Object.freeze({
+    classify(message: string | RouteInput) {
+      const input = toInput(message);
+      const answers = entries.map(([name, question]) => [name, question.classify(input)]);
+      return Object.fromEntries(answers) as ReturnType<Classifier<Q>["classify"]>;
+    },
+  });
+}
+
+class NativeQuestion<V> implements Question<V> {
+  readonly #native;
+  readonly #toValue: (label: string | undefined) => V;
+
+  constructor(
+    owner: string,
+    labels: Readonly<Record<string, Examples>>,
+    { threshold, synonyms }: QuestionOptions = {},
+    toValue: (label: string | undefined) => V,
+  ) {
+    const config = {
+      labels: Object.entries(labels ?? {}).map(([name, examples]) => ({
+        name,
+        examples: toPhrases(examples, `${owner} label ${JSON.stringify(name)}`),
+      })),
+      threshold,
+      synonyms: synonyms?.map((group) => [...group]),
+    };
+    this.#native = create(() => new native.NativeQuestion(config));
+    this.#toValue = toValue;
+  }
+
+  classify(input: string | RouteInput): Answer<V> {
+    const { label, confidence, scores } = this.#native.classify(toInput(input).text);
+    return { value: this.#toValue(label), confidence, scores };
+  }
+}
+
+/** Runs a constructor of the engine, which reports unusable configuration as an invalid argument. */
+function create<T>(construct: () => T): T {
+  try {
+    return construct();
+  } catch (error) {
+    const unusable = error instanceof Error && "code" in error && error.code === "InvalidArg";
+    throw unusable ? new SortlineConfigError(error.message) : error;
+  }
+}
+
+function toPhrases(examples: Examples, owner: string): string[] {
+  const phrases: readonly unknown[] = isString(examples) ? [examples] : examples;
+  if (!Array.isArray(phrases) || !phrases.every(isString)) {
+    throw new SortlineConfigError(`${owner} takes phrases as strings.`);
+  }
+  return [...phrases];
+}
+
 type Reader = (input: Input) => FieldValue;
 type Input = DispatchContext["input"];
 
@@ -260,12 +381,7 @@ class NativeRouter implements Router<string, string> {
       paths: [...readers.keys()],
     };
     this.#readers = [...readers.values()];
-    try {
-      this.#native = new native.NativeRouter(config);
-    } catch (error) {
-      const unusable = error instanceof Error && "code" in error && error.code === "InvalidArg";
-      throw unusable ? new SortlineConfigError(error.message) : error;
-    }
+    this.#native = create(() => new native.NativeRouter(config));
   }
 
   #compile(

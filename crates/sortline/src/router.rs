@@ -12,10 +12,6 @@ use crate::{
 /// How many examples an intent shows in evidence.
 const SHOWN_EXAMPLES: usize = 3;
 
-/// Intents overlap when one in this many examples of one matches the other. A single example
-/// among many says little, and would make every added example a risk.
-const CLASH_SHARE: usize = 10;
-
 /// A named destination, with the condition that leads to it.
 #[derive(Clone, Debug)]
 pub struct Route {
@@ -555,39 +551,12 @@ impl Compiler<'_> {
     }
 
     fn find_clashes(&mut self, routes: &[Compiled], intents: &[Intent], classifier: &Classifier) {
-        // Per intent and example: the example's text and its confidence for every intent.
-        let scores: Vec<Vec<(Text, Vec<f64>)>> = intents
-            .iter()
-            .map(|intent| {
-                let texts = intent.examples.iter().map(|e| self.analyzer.example(e));
-                texts
-                    .map(|text| {
-                        let confidence = classifier.score(&text).confidence;
-                        (text, confidence)
-                    })
-                    .collect()
-            })
-            .collect();
-        let matching = |from: usize, (to, threshold): (usize, f64)| {
-            let examples = &intents[from].examples;
-            if let Some(same) = scores[from]
-                .iter()
-                .position(|(text, _)| classifier.is_example(text, to))
-            {
-                return Some(examples[same].as_str());
-            }
-            let mut matching = (0..examples.len()).filter(|i| scores[from][*i].1[to] >= threshold);
-            let first = matching.next()?;
-            let count = 1 + matching.count();
-            (count * CLASH_SHARE >= examples.len()).then(|| examples[first].as_str())
-        };
         let claims: Vec<Claim<'_>> = routes
             .iter()
             .map(|route| Claim::new(&route.name, route.priority, &route.check))
             .collect();
-        self.clashes.extend(clash::find(&claims, |a, b| {
-            matching(a.0, b).or_else(|| matching(b.0, a))
-        }));
+        let shared_example = clash::shared_example(intents, classifier);
+        self.clashes.extend(clash::find(&claims, shared_example));
     }
 }
 

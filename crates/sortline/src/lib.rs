@@ -23,11 +23,14 @@
 //! assert_eq!(router.route(&line).route, Some("error.system"));
 //! # Ok::<(), sortline::ConfigError>(())
 //! ```
+//!
+//! A [`Router`] decides where a message goes. A [`Question`] tells one fact about it.
 
 mod clash;
 mod condition;
 mod english;
 mod model;
+mod question;
 mod router;
 mod stem;
 mod text;
@@ -39,6 +42,7 @@ use std::{collections::HashMap, fmt, sync::Arc};
 pub use crate::{
     clash::Clash,
     condition::{Condition, Field, Input, Value, and, field, not, or},
+    question::{Answer, LabelClash, Question, QuestionConfig, QuestionError, Score},
     router::{Candidate, Config, ConfigError, Decision, Evidence, Route, Router},
 };
 use crate::{

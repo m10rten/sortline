@@ -1,11 +1,15 @@
 // What the types promise. The compiler checks this file; it never runs.
 import {
   and,
+  choice,
+  classifier,
   field,
   intent,
+  noul,
   not,
   or,
   sortline,
+  type Answer,
   type Candidate,
   type Condition,
   type Decision,
@@ -92,6 +96,19 @@ interface Message {
 declare const message: Message;
 router.route(message);
 
+// Answers have the labels of their question, alone and in a classifier.
+const team = choice({ billing: ["wrong charge"], shipping: "where is my parcel" });
+const isRefund = noul({ yes: ["I want a refund"], no: ["a replacement is fine"] });
+const triage = classifier({ team, isRefund });
+const answers = triage.classify(message);
+expect<Equal<typeof answers.team, Answer<"billing" | "shipping" | undefined>>>();
+expect<Equal<typeof answers.isRefund, Answer<boolean | undefined>>>();
+const alone = team.classify("hi");
+expect<Equal<typeof alone, typeof answers.team>>();
+const fromFile: Record<string, string[]> = {};
+const open = choice(fromFile).classify("hi");
+expect<Equal<typeof open.value, string | undefined>>();
+
 // Every operator gives a condition.
 const conditions = [
   field("a").eq(new Date()),
@@ -126,6 +143,14 @@ sortline({ routes: [{ name: "a", when: field("a") }] });
 sortline({ routes: [{ name: "a", when: {} }] });
 // @ts-expect-error a threshold is a number
 sortline({ routes: [{ name: "a", when: refund, threshold: "0.8" }] });
+// @ts-expect-error no such label
+answers.team.value === "biling";
+// @ts-expect-error no such question
+answers.refund;
+// @ts-expect-error a no needs examples
+noul({ yes: "I want a refund" });
+// @ts-expect-error a classifier groups questions, not examples
+classifier({ team: { billing: "wrong charge" } });
 // @ts-expect-error nothing to combine
 and();
 // @ts-expect-error a bound is a number or a date

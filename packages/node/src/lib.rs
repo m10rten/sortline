@@ -1,10 +1,10 @@
-//! Lets JavaScript create a router and route messages. Its only caller is `index.ts`, which has
+//! Lets JavaScript create routers and questions, and use them on messages. Its only caller is `index.ts`, which has
 //! the public interface and checks what users pass.
 
 use napi::{Error, Result, Status, bindgen_prelude::Either4};
 use napi_derive::napi;
 use sortline::{
-    Condition, Config, Field, Input, Intent, Route, Router, Value, and, field, not, or,
+    Condition, Config, Field, Input, Intent, Question, Route, Router, Value, and, field, not, or,
 };
 
 /// `None` is null.
@@ -118,6 +118,74 @@ impl NativeRouter {
             route: decision.route.map(str::to_owned),
             confidence: decision.confidence,
             candidates: decision.candidates.into_iter().map(candidate).collect(),
+        }
+    }
+}
+
+#[napi(object)]
+pub struct QuestionConfig {
+    pub labels: Vec<LabelConfig>,
+    pub threshold: Option<f64>,
+    pub synonyms: Option<Vec<Vec<String>>>,
+}
+
+#[napi(object)]
+pub struct LabelConfig {
+    pub name: String,
+    pub examples: Vec<String>,
+}
+
+#[napi(object)]
+pub struct Answer {
+    pub label: Option<String>,
+    pub confidence: f64,
+    pub scores: Vec<Score>,
+}
+
+#[napi(object)]
+pub struct Score {
+    pub label: String,
+    pub confidence: f64,
+    pub terms: Vec<String>,
+}
+
+#[napi]
+pub struct NativeQuestion {
+    question: Question,
+}
+
+#[napi]
+impl NativeQuestion {
+    #[napi(constructor, catch_unwind)]
+    pub fn new(config: QuestionConfig) -> Result<Self> {
+        let defaults = sortline::QuestionConfig::default();
+        let labels = config.labels.into_iter();
+        let question = Question::new(sortline::QuestionConfig {
+            labels: labels
+                .map(|label| (label.name, Intent::new(label.examples)))
+                .collect(),
+            threshold: config.threshold.unwrap_or(defaults.threshold),
+            synonyms: config.synonyms.unwrap_or_default(),
+        })
+        .map_err(|error| invalid(error.to_string()))?;
+        Ok(Self { question })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn classify(&self, text: String) -> Answer {
+        let answer = self.question.classify(&text);
+        Answer {
+            label: answer.label.map(str::to_owned),
+            confidence: answer.confidence,
+            scores: answer
+                .scores
+                .into_iter()
+                .map(|score| Score {
+                    label: score.label.to_owned(),
+                    confidence: score.confidence,
+                    terms: score.terms,
+                })
+                .collect(),
         }
     }
 }

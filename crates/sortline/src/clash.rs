@@ -5,9 +5,15 @@
 use std::fmt;
 
 use crate::{
+    Classifier, Intent,
     condition::{Range, Rule, Test, Value},
     router::Check,
+    text::Text,
 };
+
+/// Intents overlap when one in this many examples of one matches the other. A single example
+/// among many says little, and would make every added example a risk.
+const CLASH_SHARE: usize = 10;
 
 /// Conditions that expand to more alternatives are compared on their intents alone.
 const MAX_ALTERNATIVES: usize = 256;
@@ -88,6 +94,41 @@ impl<'a> Claim<'a> {
             complete,
         }
     }
+}
+
+/// Gives a phrase that both intents match, each intent being an index and a threshold.
+pub(crate) fn shared_example<'a>(
+    intents: &'a [Intent],
+    classifier: &'a Classifier,
+) -> impl Fn((usize, f64), (usize, f64)) -> Option<&'a str> {
+    // Per intent and example: the example's text and its confidence for every intent.
+    let scores: Vec<Vec<(Text, Vec<f64>)>> = intents
+        .iter()
+        .map(|intent| {
+            let examples = intent.examples.iter();
+            examples
+                .map(|example| {
+                    let text = classifier.analyzer.example(example);
+                    let confidence = classifier.score(&text).confidence;
+                    (text, confidence)
+                })
+                .collect()
+        })
+        .collect();
+    let matching = move |from: usize, (to, threshold): (usize, f64)| {
+        let examples = &intents[from].examples;
+        if let Some(same) = scores[from]
+            .iter()
+            .position(|(text, _)| classifier.is_example(text, to))
+        {
+            return Some(examples[same].as_str());
+        }
+        let mut matching = (0..examples.len()).filter(|i| scores[from][*i].1[to] >= threshold);
+        let first = matching.next()?;
+        let count = 1 + matching.count();
+        (count * CLASH_SHARE >= examples.len()).then(|| examples[first].as_str())
+    };
+    move |a, b| matching(a.0, b).or_else(|| matching(b.0, a))
 }
 
 /// Finds all clashes between siblings. `shared_example` gives a phrase that both intents match,
