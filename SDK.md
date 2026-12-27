@@ -220,6 +220,8 @@ Sortline ships with knowledge of English, so a few examples go further than thei
 | Typos        | `cancel my order` | "I'd like to cancle my ordr"  | Match                                       |
 | Negation     | `I want a refund` | "I do not want a refund"      | No match: "refund" is read as negated       |
 
+`noul` and `extract.subjects` also know [common words for works and fails](#whether-something-works).
+
 Related words come from a built-in list of more than 200 groups of everyday English, such as "cancel, scrap, call off". There is nothing to train or download. Sortline uses the list only for words that your examples lack, so your examples always win. It counts in full up to five examples per intent and fades out with more, because a word that many examples lack is more likely to mean something else.
 
 Limits:
@@ -546,9 +548,28 @@ exported.value; // false
 ```
 
 - **Clues are optional**, on `choice` and `noul`. A clue is a word or a phrase. Of a phrase, all words must be in the sentence, in any order. Other word forms and synonyms count.
-- **It reads the sentences with a clue.** When these fit no label, it also reads the sentence after each: "I looked at the invoice. It is solved now."
+- **It reads the sentences with a clue.** When these fit no label, it also reads the sentence after each: "I looked at the invoice. It is solved now." It skips that sentence when it starts with another subject, as in "I looked at the invoice. The printer works again."
 - **Without a clue in the message** the value is `undefined`, however clear the rest is.
 - **Clues or `split`?** Use clues for subjects you ask about by name. Use `split` to find out which subjects a message has.
+
+### Whether something works
+
+A `noul` often asks whether something works, is solved or still fails. When the examples of one side say that it works and those of the other side that it fails, the engine adds common words for both, such as "resolved", "running" and "restored" against "crashes", "declined" and "stuck":
+
+```ts
+const solved = noul({
+  yes: ["it works again", "the problem is solved", "that fixed it"],
+  no: ["it still does not work", "the problem is back", "that did not help"],
+});
+
+solved.classify("the backup was restored").value;          // true
+solved.classify("my payments are declined").value;  // false
+```
+
+- **Only then.** Other questions, such as "does it ask for a refund?", get no extra words. Neither do `choice` and routers.
+- **Your examples come first.** The words add to them and do not count as examples of yours.
+- **"Could not" is about the past**, so it does not tell that it fails now: "I could not log in last week. That fixed it." is solved. "Can not" does count as a failure.
+- **More answers, and some wrong ones.** An email that uses such a word for something else can get an answer where it should be unclear: "we look forward to working with you". Set a higher `threshold` when a wrong answer costs more than none.
 
 ### Taking values from a message
 
@@ -576,6 +597,7 @@ An extract also works alone, with `amount.classify(text)`, and next to `choice` 
 - **The words around the value are required.** They are the clues that tell an amount from an order number, so `"{25}"` alone throws. An example without braces, such as `"order number"`, is only a clue: the value is on either side of it.
 - **Confidence** is how well the words around the value fit all examples together, on both sides. Close words count most. Unknown words next to the value lower it, and clues in another sentence do not count. Below the threshold the value is `undefined`.
 - **It knows places, not kinds.** The engine learns where a value stands, not what it means. When a message has another kind of value in the same place, that is what you get: `"the weather in {Paris}"` also finds "Texas". Check a value against your own list when that matters.
+- **`unlike` rules out lookalikes.** It takes messages without the value: `extract.text("the weather in {Paris}", { unlike: "the weather in Texas" })` no longer finds "Texas". Use messages that went wrong. It does not teach what a state is, so "the weather in Ohio" still gives "Ohio". Give at least as many examples as `unlike` messages, or it also finds fewer real values.
 - **One value.** The best fit wins, or the first of equals. To get a value per subject, `split` the message first.
 - **Numbers** can be written as `1,250.50`, `1.250,50`, `€40`, `25kg`, `5k` or `two hundred and ten`. `1,250` is a thousand and `12,50` is a decimal. Dates such as `12/05/2026`, times and ids such as `A-1043` are not numbers. All currencies count as the same clue, and the value does not tell which one it was. That is in `text`.
 - **Text looks like the example.** A value with a digit, such as `{A-1043}`, only finds values with a digit. With a capital, such as `{Anna}`, it only finds names with a capital, so use `{anna}` to accept both. An address with `@` only finds those. With empty braces, `{}`, a value must stand out: a digit, a capital inside the sentence, or quotation marks.
@@ -648,7 +670,7 @@ for (const issue of issues.classify("My parcel never arrived and the checkout is
 ```
 
 - **`value` is a list**, in the order of the message, and empty when there is nothing. Each name is in it once. It works inside a `classifier` too.
-- **The subject is not learned.** Only the words around the braces are. Give 10 to 20 ways to say it, because an issue in words that no example or related word covers is missed: "the invoice lists a seat we removed".
+- **The subject is not learned.** Only the words around the braces are. When most examples say that something fails, the engine adds [common words for that](#whether-something-works). Still give 10 to 20 ways to say it, because an issue in words that nothing covers is missed: "the invoice lists a seat we removed".
 - **A "not" counts** when an example has one: with "never arrived", "the scanner won't pair" is an issue as well. "I did not change it" is about a person, so it is not.
 - **`unlike`** takes phrases that look similar but are fine, such as "works again".
 - **Several in one sentence** are cut at commas, "and", "also" and "but". "Checkout, search and login are failing" gives three.
@@ -711,6 +733,7 @@ export const extract: {
 };
 
 export interface SubjectsOptions extends ExtractOptions {
+  /** Phrases that look similar but are none. */
   readonly unlike?: Examples;
 }
 
@@ -730,6 +753,8 @@ export interface Subject {
 
 export interface ExtractOptions {
   readonly threshold?: number;
+  /** Messages without the value. */
+  readonly unlike?: Examples;
   readonly synonyms?: readonly (readonly string[])[];
 }
 
@@ -950,7 +975,7 @@ Three principles decide every trade-off, in this order: stable, small, light.
 
 **Small bundle**
 
-- The addon for macOS on Apple Silicon, English knowledge included, is 981 kB, or 471 kB gzipped. Users download only the one for their platform.
+- The addon for macOS on Apple Silicon, English knowledge included, is 997 kB, or 477 kB gzipped. Users download only the one for their platform.
 - Language knowledge is plain data, separate from the logic, so another language can be added without growing the default bundle.
 
 **Light on the CPU**
@@ -1022,7 +1047,7 @@ Measured on an Apple Silicon laptop, native build: about 90 ms to learn 150 inte
 
 The right intent is on top for 158 of the 250. The others need an example that resembles them.
 
-**Emails.** 26 emails, of which 7 with a quoted reply, were asked whether a problem is solved (yes, no or unclear), with three examples per side. 23 answers are right, and the other 3 are unclear. Of 13 emails about several subjects, `split` with `noul` gets every subject right in 10. The other 3 miss an outcome and get none wrong. These emails were written for this project and used while building it, so expect less on other text.
+**Emails.** 26 emails, of which 7 with a quoted reply, were asked whether a problem is solved (yes, no or unclear), with three examples per side. 24 answers are right. The other 2 are wrong: one solved problem counts as not solved, and one email about a contract counts as solved. Of 13 emails about several subjects, `split` with `noul` gets every subject right in 12. The other one misses an outcome. These emails were written for this project and used while building it, so expect less on other text.
 
 **Values.** [SNIPS](https://github.com/sonos/nlu-benchmark) has requests to a voice assistant with every value marked. Per value, the engine learned 20 examples from the training split and read the validation split, which was not used for tuning. The last column counts messages without the value that got one:
 
@@ -1038,11 +1063,40 @@ The right intent is on top for 158 of the 250. The others need an example that r
 | Movie                     | 54%   | 24%   | 21%    | 19%               |
 | Artist                    | 46%   | 13%   | 41%    | 22%               |
 
-A city is often found when absent because the message names a state, a country or a park in the same place. Support messages written by someone who had not seen the engine, with three or four examples per value and 8 messages that have it: city 75%, invoice number 75%, order number 62%, amount 62%, customer name 12% and quantity 12% right. Too few for precise numbers, but enough to tell: test with your own messages, and give more examples for names and free text.
+A city is often found when absent because the message names a state, a country or a park in the same place.
 
-**Clues.** `noul` with `clues` and three examples per side mostly stays silent on text from others: of 42 outcomes, 6 were right, 3 were the opposite and 33 were unclear. On 78 questions about a subject without an outcome, it wrongly gave one once. Add examples in the words of your own users.
+With 10 `unlike` messages, taken from training messages that went wrong:
 
-**Unlisted issues.** 40 support messages with 58 issues, written by someone who had not seen the engine and not used for tuning, with 21 examples of how a problem sounds and 9 of what is none. It found 30 of the 58, 23 of them with exactly the name that the writer gave. Another 10 finds were no issue in the writer's list. Of 8 messages without an issue, 7 gave nothing.
+| Value                     | Right, without | Right, with | Found when absent, without | Found when absent, with |
+| ------------------------- | -------------- | ----------- | -------------------------- | ----------------------- |
+| Party size                | 98%            | 98%         | 4%                         | 4%                      |
+| Best rating               | 98%            | 100%        | 44%                        | 28%                     |
+| Restaurant name           | 68%            | 71%         | 24%                        | 18%                     |
+| City of a restaurant      | 64%            | 65%         | 52%                        | 52%                     |
+| City of a weather report  | 57%            | 57%         | 66%                        | 63%                     |
+| Movie                     | 54%            | 48%         | 19%                        | 4%                      |
+| Artist                    | 46%            | 38%         | 22%                        | 3%                      |
+
+It helps when the words around the value differ, and not for a state in the place of a city. For movies and artists it also costs right answers. So does using it with few examples: with 5 examples and 10 `unlike` messages, party size drops from 93% to 79% right.
+
+The next three measurements use messages from a writer who had not seen the engine. They were not used for tuning, and were measured twice: before and after the last change.
+
+**Values in support messages.** Three or four examples per value, 16 messages that have it and 9 that do not:
+
+| Value          | Right | Wrong | Missed | Found when absent |
+| -------------- | ----- | ----- | ------ | ----------------- |
+| Amount         | 94%   | 0%    | 6%     | 33%               |
+| Invoice number | 75%   | 12%   | 12%    | 33%               |
+| City           | 62%   | 19%   | 19%    | 56%               |
+| Order number   | 62%   | 19%   | 19%    | 33%               |
+| Customer name  | 38%   | 6%    | 56%    | 11%               |
+| Quantity       | 31%   | 6%    | 62%    | 22%               |
+
+Too few for precise numbers, but enough to tell: test with your own messages, and give more examples for names and free text.
+
+**Clues.** `noul` with `clues` and three examples per side. Of 76 outcomes, 35 were right, 8 were the opposite and 33 were unclear. On 164 questions about a subject without an outcome, it never gave one. Add examples in the words of your own users.
+
+**Unlisted issues.** 89 issues, with 21 examples of how a problem sounds and 9 of what is none. It found 51, 43 of them with exactly the name that the writer gave. Another 16 finds were no issue in the writer's list. Of 20 messages without an issue, 19 gave nothing.
 
 **Log events.** [LogHub](https://github.com/logpai/loghub) has 2,000 lines from each of 16 systems, labelled with their event type. The engine learned two lines per event and had to recognise others with different values. "Unrelated" are lines of events it was not taught. Half the systems were used for tuning:
 

@@ -38,9 +38,9 @@ const { route, confidence } = router.route({
 - **Classifies text** from a few examples per intent, and tolerates typos, synonyms and related words.
 - **Combines intents with rules** on your other data, such as a channel, a plan or a date.
 - **Routes in levels**: first `error`, then `error.user` or `error.system`.
-- **Answers questions** about a message, such as which team it is for or whether it asks for a refund, with `choice`, `noul` and `classifier`.
+- **Answers questions** about a message, such as which team it is for or whether it asks for a refund, with `choice`, `noul` and `classifier`. Asked whether something works, it also knows common words that your examples lack, such as "restored" and "declined".
 - **Finds issues you did not list.** `extract.subjects` turns "checkout failing and site timeout" into "checkout" and "site", so you can handle what no route knows yet.
-- **Takes values from text**, such as an amount, an order number or a name, by the words around them. Rules can use them.
+- **Takes values from text**, such as an amount, an order number or a name, by the words around them. Rules can use them, and `unlike` rules out lookalikes.
 - **Finds clashes**: intents that overlap are reported when you create the router, not in production.
 - **Lets you set the confidence** a route needs. Below it, the message goes to your fallback.
 - **Explains itself**: every decision shows how each route scored.
