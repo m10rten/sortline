@@ -12,6 +12,7 @@ A small TypeScript app that reads support tickets, decides where each one goes, 
 | [src/lazy.ts](src/lazy.ts)       | The same service desk, where each department loads when it is first needed |
 | [src/questions.ts](src/questions.ts) | Asks questions about a message with `choice`, `noul` and `classifier` |
 | [src/values.ts](src/values.ts) | Takes values out of emails with `extract`, and routes on them |
+| [src/issues.ts](src/issues.ts) | Finds every problem in a message, also those without a team |
 
 ## Run it
 
@@ -56,6 +57,10 @@ An answer can be unclear: its value is `undefined` when no label scores high eno
 ## Values
 
 `pnpm demo:values` takes an amount, an order number and a name out of emails, and routes on them: a refund of 500 or more goes to `refund-review`. It also asks one question about two subjects, with `clues`: the login is solved, the export is not.
+
+## Issues
+
+`pnpm demo:issues` finds what a message reports as broken, without a list of what can break. "checkout failing and site timeout" gives two issues, and neither fits a team, so both are `unknown` with their name. A parcel that never arrived goes to `shipping`.
 
 ## Many intents
 

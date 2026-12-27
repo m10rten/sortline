@@ -7,8 +7,8 @@ use napi::{
 };
 use napi_derive::napi;
 use sortline::{
-    Condition, Config, Extractor, Field, Input, Intent, Question, Route, Router, Value, ValueKind,
-    and, field, not, or,
+    Condition, Config, Extractor, Field, Input, Intent, Question, Route, Router, Subjects, Value,
+    ValueKind, and, field, not, or,
 };
 
 /// `None` is null.
@@ -270,6 +270,53 @@ impl NativeExtractor {
             text: found.text,
             confidence: found.confidence,
         })
+    }
+}
+
+#[napi(object)]
+pub struct SubjectsConfig {
+    pub examples: Vec<String>,
+    pub unlike: Option<Vec<String>>,
+    pub threshold: Option<f64>,
+    pub synonyms: Option<Vec<Vec<String>>>,
+}
+
+#[napi(object)]
+pub struct Subject {
+    pub name: String,
+    pub text: String,
+    pub confidence: f64,
+}
+
+#[napi]
+pub struct NativeSubjects {
+    subjects: Subjects,
+}
+
+#[napi]
+impl NativeSubjects {
+    #[napi(constructor, catch_unwind)]
+    pub fn new(config: SubjectsConfig) -> Result<Self> {
+        let defaults = sortline::SubjectsConfig::new(config.examples);
+        let subjects = Subjects::new(sortline::SubjectsConfig {
+            unlike: config.unlike.unwrap_or_default(),
+            threshold: config.threshold.unwrap_or(defaults.threshold),
+            synonyms: config.synonyms.unwrap_or_default(),
+            ..defaults
+        })
+        .map_err(|error| invalid(error.to_string()))?;
+        Ok(Self { subjects })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn find(&self, text: String) -> Vec<Subject> {
+        let found = self.subjects.find(&text).into_iter();
+        let subject = |found: sortline::Subject| Subject {
+            name: found.name,
+            text: found.text,
+            confidence: found.confidence,
+        };
+        found.map(subject).collect()
     }
 }
 

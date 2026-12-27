@@ -12,6 +12,7 @@ import {
   sortline,
   type Answer,
   type Part,
+  type Subject,
   type Candidate,
   type Condition,
   type Decision,
@@ -114,11 +115,13 @@ const values = classifier({
   isRefund: noul({ yes: "I want a refund", no: "no refund" }, { clues: ["lamp"] }),
   amount: extract.number(["I paid {25}"]),
   order: extract.text("order {A-1}", { threshold: 0.8 }),
+  issues: extract.subjects("{checkout} is failing", { unlike: "{it} works again" }),
 }).classify(message);
 expect<Equal<typeof values.isRefund, Answer<boolean | undefined>>>();
 expect<Equal<typeof values.amount, Extracted<number>>>();
 expect<Equal<typeof values.amount.value, number | undefined>>();
 expect<Equal<typeof values.order, Extracted<string>>>();
+expect<Equal<typeof values.issues.value, readonly Subject[]>>();
 const fromFile: Record<string, string[]> = {};
 const open = choice(fromFile).classify("hi");
 expect<Equal<typeof open.value, string | undefined>>();

@@ -190,6 +190,16 @@ impl Model {
         self.typos.find(term).map(|id| (id, TYPO))
     }
 
+    /// Whether an example has this very word.
+    pub fn has(&self, token: &Token) -> bool {
+        self.words.contains_key(&token.term)
+    }
+
+    /// Whether an example has the word, or one close to it.
+    pub fn knows(&self, token: &Token) -> bool {
+        self.lookup(&token.term).is_some() || !self.related_words(token).is_empty()
+    }
+
     /// The known words that share a group of the thesaurus with the token.
     fn related_words(&self, token: &Token) -> Vec<u32> {
         let mut related = Vec::new();

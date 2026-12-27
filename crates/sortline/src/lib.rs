@@ -25,7 +25,8 @@
 //! ```
 //!
 //! A [`Router`] decides where a message goes. A [`Question`] tells one fact about it.
-//! An [`Extractor`] takes a value out of it, such as an amount.
+//! An [`Extractor`] takes a value out of it, such as an amount. [`Subjects`] finds everything it
+//! says the same about, such as all that is broken.
 
 mod clash;
 mod condition;
@@ -35,6 +36,7 @@ mod model;
 mod question;
 mod router;
 mod stem;
+mod subject;
 mod text;
 mod thesaurus;
 mod typo;
@@ -47,6 +49,7 @@ pub use crate::{
     extract::{Extracted, Extractor, ExtractorConfig, ExtractorError, ValueKind},
     question::{Answer, LabelClash, Part, Question, QuestionConfig, QuestionError, Score},
     router::{Candidate, Config, ConfigError, Decision, Evidence, Route, Router},
+    subject::{Subject, Subjects, SubjectsConfig, SubjectsError},
 };
 use crate::{
     model::{Feature, Model, Phrase},

@@ -12,6 +12,7 @@
     "demo:lazy": "node src/lazy.ts",
     "demo:questions": "node src/questions.ts",
     "demo:values": "node src/values.ts",
+    "demo:issues": "node src/issues.ts",
     "start": "node src/server.ts"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SortlineConfigError, extract } from "sortline";
+import { SortlineConfigError, choice, classifier, extract } from "sortline";
 
 /** Something that the types forbid, as a caller without type checking can pass it. */
 const untyped = (value?: unknown) => value as never;
@@ -35,4 +35,32 @@ test("rejects unusable examples", () => {
     });
   }
   assert.throws(() => amount.classify(untyped({})), TypeError);
+});
+
+test("subjects finds unknown issues, and a choice tells which are known", () => {
+  const topic = choice({
+    billing: ["the invoice is wrong", "a wrong charge on my bill"],
+    shipping: ["my parcel never arrived", "the delivery is late"],
+  });
+  const read = classifier({
+    issues: extract.subjects(["{checkout} is failing", "{the site} times out", "{the total} is wrong"], {
+      unlike: ["{it} works again"],
+    }),
+  });
+  const label = (text: string) =>
+    read
+      .classify(text)
+      .issues.value.map((issue) => [topic.classify(issue.text).value ?? "unknown", issue.name]);
+
+  assert.deepEqual(label("checkout failing and site timeout"), [
+    ["unknown", "checkout"],
+    ["unknown", "site"],
+  ]);
+  assert.deepEqual(label("My invoice is wrong and the search times out."), [
+    ["billing", "invoice"],
+    ["unknown", "search"],
+  ]);
+  assert.deepEqual(label("The search works again"), []);
+  assert.throws(() => extract.subjects("{checkout}"), SortlineConfigError);
+  assert.throws(() => extract.subjects("it fails", { unlike: untyped(1) }), SortlineConfigError);
 });

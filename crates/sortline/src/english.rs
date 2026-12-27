@@ -1,4 +1,6 @@
-//! What the engine knows about English. Plain data, no logic.
+//! What the engine knows about English. Plain data, hardly any logic.
+
+use crate::subject::Kind;
 
 /// Words that carry grammar or politeness, not intent. They still count, but little.
 pub(crate) const COMMON: &str = "a about again also am an and any are as at be been being but by \
@@ -90,6 +92,45 @@ pub(crate) const NEGATION_STOPS: &[&str] = &[
 
 /// Words that can start a clause about something else: "the login works, but the export fails".
 pub(crate) const CONTRASTS: &[&str] = &["but", "however", "although", "though", "whereas", "while"];
+
+/// Words that add another thing to the one before.
+pub(crate) const JOINS: &[&str] = &["and", "also", "plus", "then", "separately"];
+
+/// Words that are no name, by what they do in a clause.
+const PARTS_OF_SPEECH: &[(Kind, &str)] = &[
+    (
+        Kind::Person,
+        "i i'm i've i'd im ive we we're we've you he she they who nobody someone there",
+    ),
+    (Kind::Reference, "it it's its this that which these those"),
+    (
+        Kind::Joint,
+        "a an the my our your his her their all every each some any so \
+        but however although though whereas yet",
+    ),
+    (
+        Kind::Preposition,
+        "since on in at of for with without from during after before until by to \
+        about into onto under over between through per via as if when while because",
+    ),
+    (
+        Kind::Other,
+        "keep keeps kept show shows showing shown give gives giving throw throws \
+        throwing take takes taking say says saying look looks looking seem seems seemed get gets \
+        getting got stay stays start starts started stop stops stopped come comes coming go goes \
+        going gone return returns returning make makes making let lets only still even both always \
+        never not no nothing none off today yesterday tonight tomorrow again anymore suddenly \
+        completely entirely constantly randomly same other another itself themselves myself \
+        hello hi hey hiya dear thanks thank regards sorry please",
+    ),
+];
+
+pub(crate) fn part_of_speech(word: &str) -> Kind {
+    let word = word.replace('\u{2019}', "'");
+    let has = |words: &str| words.split_whitespace().any(|other| other == word);
+    let known = PARTS_OF_SPEECH.iter().find(|(_, words)| has(words));
+    known.map_or(Kind::Name, |(kind, _)| *kind)
+}
 
 /// Small words inside a name: "Anna de Vries".
 pub(crate) const NAME_PARTICLES: &[&str] = &[

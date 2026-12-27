@@ -153,8 +153,31 @@ export interface Extracted<V> {
   readonly confidence: number;
 }
 
+export interface SubjectsOptions extends ExtractOptions {
+  /** Phrases that look similar but mean something else, such as "{checkout} works again". */
+  readonly unlike?: Examples;
+}
+
+/** Finds everything that a message says the same about. */
+export interface Subjects {
+  classify(input: string | RouteInput): FoundSubjects;
+}
+
+export interface FoundSubjects {
+  /** In the order of the message. Empty when there are none. */
+  readonly value: readonly Subject[];
+}
+
+export interface Subject {
+  /** As written, such as "checkout". */
+  readonly name: string;
+  /** The part of the message that says it, such as "checkout failing". */
+  readonly text: string;
+  readonly confidence: number;
+}
+
 export type Questions = Readonly<
-  Record<string, Question<unknown> | Extractor<unknown>>
+  Record<string, Question<unknown> | Extractor<unknown> | Subjects>
 >;
 
 export interface Classifier<Q extends Questions> {
@@ -340,6 +363,13 @@ export const extract = Object.freeze({
   text(examples: Examples, options?: ExtractOptions): Extractor<string> {
     return new NativeExtractor<string>("extract.text()", false, examples, options);
   },
+  /**
+   * Finds everything that a message says the same about, such as all that is broken. You do not
+   * name the subjects: "{checkout} is failing" also finds "the site" in "the site is failing".
+   */
+  subjects(examples: Examples, options?: SubjectsOptions): Subjects {
+    return new NativeSubjects(examples, options);
+  },
 });
 
 /** Groups questions and values, to get them all from the same message. */
@@ -424,6 +454,27 @@ class NativeExtractor<V extends string | number> implements Extractor<V> {
     if (!found) return { value: undefined, text: undefined, confidence: 0 };
     // The engine gives a number or a string. Which one is up to `number`.
     return { ...found, value: found.value as V };
+  }
+}
+
+class NativeSubjects implements Subjects {
+  readonly #native;
+
+  constructor(
+    examples: Examples,
+    { unlike = [], threshold, synonyms }: SubjectsOptions = {},
+  ) {
+    const config = {
+      examples: toPhrases(examples, "extract.subjects()"),
+      unlike: toPhrases(unlike, "`unlike` of extract.subjects()"),
+      threshold,
+      synonyms: synonyms?.map((group) => [...group]),
+    };
+    this.#native = create(() => new native.NativeSubjects(config));
+  }
+
+  classify(input: string | RouteInput): FoundSubjects {
+    return { value: this.#native.find(toInput(input).text) };
   }
 }
 

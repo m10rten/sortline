@@ -606,6 +606,57 @@ if (orderId.value === undefined) askForOrderNumber();
 
 In a router, `field("orderId").isNull()` matches a missing value.
 
+### Finding issues you did not list
+
+`extract.subjects` finds everything a message says the same about, such as all that is broken. You give examples of how a problem sounds, not of what can break:
+
+```ts
+import { choice, extract } from "sortline";
+
+const issues = extract.subjects(
+  [
+    "{checkout} is failing",
+    "{the site} times out",
+    "I can not open {the dashboard}",
+    "{the total} is wrong",
+    "{the parcel} never arrived",
+    "{the report} is slow",
+  ],
+  { unlike: ["{it} works again", "{the problem} is solved"] },
+);
+
+issues.classify("checkout failing and site timeout").value;
+// [
+//   { name: "checkout", text: "checkout failing", confidence: ... },
+//   { name: "site", text: "site timeout", confidence: ... },
+// ]
+```
+
+To see which of them you know, ask a `choice` about each `text`. What fits no label is new to you, and still has a name:
+
+```ts
+const topic = choice({
+  billing: ["my invoice is wrong", "I was charged twice"],
+  shipping: ["my parcel never arrived", "the delivery is late"],
+});
+
+for (const issue of issues.classify("My parcel never arrived and the checkout is failing").value) {
+  console.log(`${topic.classify(issue.text).value ?? "unknown"} - ${issue.name}`);
+}
+// shipping - parcel
+// unknown - checkout
+```
+
+- **`value` is a list**, in the order of the message, and empty when there is nothing. Each name is in it once. It works inside a `classifier` too.
+- **The subject is not learned.** Only the words around the braces are. Give 10 to 20 ways to say it, because an issue in words that no example or related word covers is missed: "the invoice lists a seat we removed".
+- **A "not" counts** when an example has one: with "never arrived", "the scanner won't pair" is an issue as well. "I did not change it" is about a person, so it is not.
+- **`unlike`** takes phrases that look similar but are fine, such as "works again".
+- **Several in one sentence** are cut at commas, "and", "also" and "but". "Checkout, search and login are failing" gives three.
+- **It is not only for issues.** Examples such as "I love {the new design}" find what people like.
+- **Names are as written**, so "site" and "website" are two names. Group them with a `choice` or in your own code.
+
+Expect misses: see [Measured accuracy](#measured-accuracy).
+
 ### With a router
 
 Use a router when each message goes to one place. Use questions when you need facts, to store, filter or decide with. To route on the answers, pass them as fields:
@@ -644,7 +695,7 @@ export function noul(
 
 export type Examples = string | readonly string[];
 export type Questions = Readonly<
-  Record<string, Question<unknown> | Extractor<unknown>>
+  Record<string, Question<unknown> | Extractor<unknown> | Subjects>
 >;
 
 export interface QuestionOptions {
@@ -656,7 +707,26 @@ export interface QuestionOptions {
 export const extract: {
   number(examples: Examples, options?: ExtractOptions): Extractor<number>;
   text(examples: Examples, options?: ExtractOptions): Extractor<string>;
+  subjects(examples: Examples, options?: SubjectsOptions): Subjects;
 };
+
+export interface SubjectsOptions extends ExtractOptions {
+  readonly unlike?: Examples;
+}
+
+export interface Subjects {
+  classify(input: string | RouteInput): FoundSubjects;
+}
+
+export interface FoundSubjects {
+  readonly value: readonly Subject[];
+}
+
+export interface Subject {
+  readonly name: string;
+  readonly text: string;
+  readonly confidence: number;
+}
 
 export interface ExtractOptions {
   readonly threshold?: number;
@@ -940,7 +1010,7 @@ On the test splits of two public English datasets, which were not used for tunin
 
 "Routed" is the share of messages with an intent that reach the threshold. The rest go to the fallback. A higher threshold trades fewer routed messages for fewer mistakes: at 0.7 and 10 examples, 92% of the routed CLINC150 messages are right, but only 42% are routed.
 
-Measured on an Apple Silicon laptop, native build: about 90 ms to learn 150 intents of 10 examples, and 13 µs per message at the 99th percentile. These messages are short, mostly one sentence. For raw log lines the 99th percentile is 56 µs. A router with a few examples is ready in about 1.3 ms.
+Measured on an Apple Silicon laptop, native build: about 90 ms to learn 150 intents of 10 examples, and 13 µs per message at the 99th percentile. These messages are short, mostly one sentence. For raw log lines the 99th percentile is 56 µs. A router with a few examples is ready in about 1.3 ms. Finding issues with 30 examples takes 3 ms to learn, 11 µs for a short sentence and 0.6 ms for an email of 1,480 characters.
 
 **Few examples, loose wording.** Ten small routers, such as banking, travel, smart home and application logs, with five intents of three examples each. The messages were written to break them: slang, typos and words that no example has. Tuning used another set. 250 messages have an intent and 70 are unrelated:
 
@@ -971,6 +1041,8 @@ The right intent is on top for 158 of the 250. The others need an example that r
 A city is often found when absent because the message names a state, a country or a park in the same place. Support messages written by someone who had not seen the engine, with three or four examples per value and 8 messages that have it: city 75%, invoice number 75%, order number 62%, amount 62%, customer name 12% and quantity 12% right. Too few for precise numbers, but enough to tell: test with your own messages, and give more examples for names and free text.
 
 **Clues.** `noul` with `clues` and three examples per side mostly stays silent on text from others: of 42 outcomes, 6 were right, 3 were the opposite and 33 were unclear. On 78 questions about a subject without an outcome, it wrongly gave one once. Add examples in the words of your own users.
+
+**Unlisted issues.** 40 support messages with 58 issues, written by someone who had not seen the engine and not used for tuning, with 21 examples of how a problem sounds and 9 of what is none. It found 30 of the 58, 23 of them with exactly the name that the writer gave. Another 10 finds were no issue in the writer's list. Of 8 messages without an issue, 7 gave nothing.
 
 **Log events.** [LogHub](https://github.com/logpai/loghub) has 2,000 lines from each of 16 systems, labelled with their event type. The engine learned two lines per event and had to recognise others with different values. "Unrelated" are lines of events it was not taught. Half the systems were used for tuning:
 
