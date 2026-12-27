@@ -77,7 +77,7 @@ jobs:
           # Windows cannot look up revocation for the certificate of the firewall proxy.
           CARGO_HTTP_CHECK_REVOKE: false
 
-      - name: Build and test
+      - name: Build
         if: ${{ !matrix.alpine }}
         env:
           TARGET: ${{ matrix.target }}
@@ -86,7 +86,27 @@ jobs:
         run: |
           pnpm build:addon --target "$TARGET" ${FLAGS:+"$FLAGS"}
           pnpm build:js
-          pnpm test
+
+      # One addon serves every Node version, so it is built once and tested on each.
+      - name: Test on Node 22
+        if: ${{ !matrix.alpine }}
+        run: pnpm test
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: ${{ !matrix.alpine }}
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Test on Node 24
+        if: ${{ !matrix.alpine }}
+        run: pnpm test
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: ${{ !matrix.alpine }}
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: Test on Node 26
+        if: ${{ !matrix.alpine }}
+        run: pnpm test
 
       - name: Build and test on Alpine
         if: ${{ matrix.alpine }}
@@ -96,7 +116,10 @@ jobs:
           # Without the linker variable, the build looks for a cross compiler.
           linker="CARGO_TARGET_$(tr a-z- A-Z_ <<< "$TARGET")_LINKER=cc"
           docker run --rm -e "$linker" -v "$GITHUB_WORKSPACE:/repo" -w /repo/packages/node rust:1-alpine \
-            sh -ec "apk add --no-cache nodejs npm && npm run build && npm test"
+            sh -ec "apk add --no-cache nodejs npm && npm run build"
+          for version in 22 24 26; do
+            docker run --rm -v "$GITHUB_WORKSPACE:/repo" -w /repo/packages/node "node:$version-alpine" npm test
+          done
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
