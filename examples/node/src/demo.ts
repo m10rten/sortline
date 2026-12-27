@@ -2,16 +2,23 @@ import { act } from "./actions.ts";
 import { router, type Ticket } from "./router.ts";
 
 const tickets: Ticket[] = [
+  // Close to the examples in router.ts.
   { from: "ann", plan: "free", amount: 20, text: "I want a refund" },
   { from: "bob", plan: "free", amount: 900, text: "I want a refund" },
-  { from: "cas", plan: "pro", amount: 20, text: "can i get my money back please" },
-  { from: "dee", plan: "free", text: "I'd like to cancle my ordr" },
-  { from: "eli", plan: "pro", text: "Where is my package?!" },
-  { from: "fay", plan: "pro", text: "your website is down again" },
-  { from: "gus", plan: "enterprise", text: "your website is down again" },
-  { from: "hal", plan: "free", text: "how much would an upgrade cost?" },
-  { from: "ivy", plan: "free", text: "I do not want a refund" },
-  { from: "jon", plan: "free", text: "Do you have vacancies?" },
+  // In people's own words, with typos.
+  { from: "cas", plan: "pro", amount: 20, text: "this is rubbish, i want my cash back" },
+  { from: "dee", plan: "free", text: "Website not seem working" },
+  { from: "eli", plan: "enterprise", text: "the site does not seem to be working" },
+  { from: "fay", plan: "pro", text: "ur app crashed on me again" },
+  { from: "gus", plan: "free", text: "pls cancell order" },
+  { from: "hal", plan: "pro", text: "wheres my pakage" },
+  { from: "ivy", plan: "free", text: "can we upgrade to the bigger plan" },
+  { from: "jon", plan: "free", text: "the page about pricing is nice" },
+  // Looks like an intent, but is not.
+  { from: "kim", plan: "free", text: "I do not want a refund" },
+  { from: "lou", plan: "free", text: "I am not working tomorrow" },
+  // Shares too few words with the examples, so a person reads it.
+  { from: "max", plan: "free", text: "any idea when it gets here?" },
 ];
 
 console.table(

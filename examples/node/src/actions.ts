@@ -9,6 +9,7 @@ const actions: Record<Decision["route"], (ticket: Ticket) => string> = {
   cancel: ({ from }) => `Cancelled the order of ${from}`,
   tracking: ({ from }) => `Sent the tracking link to ${from}`,
   sales: ({ from }) => `Asked sales to contact ${from}`,
+  feedback: ({ from }) => `Thanked ${from} for the feedback`,
   human: ({ from }) => `Put the ticket of ${from} in the queue for a person`,
 };
 

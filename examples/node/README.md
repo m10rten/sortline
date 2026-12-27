@@ -6,7 +6,7 @@ A small TypeScript app that reads support tickets, decides where each one goes, 
 | -------------------------------- | ------------------------------------------------------------- |
 | [src/router.ts](src/router.ts)   | The routes: intents, rules, a subroute and a confidence limit |
 | [src/actions.ts](src/actions.ts) | What happens for each route, checked by the compiler          |
-| [src/demo.ts](src/demo.ts)       | Routes ten tickets and explains one decision                  |
+| [src/demo.ts](src/demo.ts)       | Routes loosely worded tickets and explains one decision       |
 | [src/server.ts](src/server.ts)   | The same router behind an HTTP endpoint                       |
 
 ## Run it
@@ -36,6 +36,12 @@ curl http://127.0.0.1:3000/tickets \
 ```
 
 The actions only return a line of text. Replace them with calls to your own systems.
+
+## Loose wording
+
+A ticket does not have to repeat an example. "Website not seem working" is an incident, because "not seem working" means the same as "does not work" and "website" is in an example too. Typos and other word forms count as well.
+
+It works on words, not on meaning. "any idea when it gets here?" shares too few words with the examples of `tracking`, so it goes to `human`. To route such tickets, add one as an example.
 
 ## Try
 
