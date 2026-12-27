@@ -1,6 +1,6 @@
 # Sortline SDK
 
-Status: the engine is a Rust crate in [crates/sortline](crates/sortline), the Node SDK is in [packages/node](packages/node). Both cover everything in this document. Neither is released yet.
+Status: the engine is a Rust crate in [crates/sortline](crates/sortline), the Node SDK is in [packages/node](packages/node). Both cover everything in this document except [Classifier](#classifier), which is a design. Neither is released yet.
 
 Sortline is an intent classifier. You describe each intent with a few example phrases. Sortline learns from them when the router is created, then tells you which intent a message expresses, how confident it is, and which words decided it. It runs in process and uses no LLM, embeddings, model downloads or network calls.
 
@@ -426,6 +426,154 @@ A route with only field checks has confidence 1, so it beats any less certain in
 - `terms` lists the message's words and fixed phrases that counted most towards an intent, strongest first. Use it to see why a message was misrouted.
 - When nothing matches, `matched` is false, `confidence` is 0, and `route` is the fallback name, or null without a fallback.
 
+## Classifier
+
+Status: design, not built.
+
+A router gives one answer: where a message goes. A question tells you one fact about a message, and leaves the action to you. It works on its own:
+
+```ts
+import { noul } from "sortline";
+
+const needsInfo = noul({
+  yes: ["what do you need from me", "which details are missing"],
+  no: ["here is my order number", "I have attached the invoice"],
+});
+
+needsInfo.classify("which details do you need").value; // true
+```
+
+To ask several questions about the same message, group them in a classifier:
+
+```ts
+import { classifier, choice, noul } from "sortline";
+
+const triage = classifier({
+  team: choice({
+    billing: ["wrong charge on my invoice", "payment problem"],
+    shipping: ["where is my parcel", "the box was empty"],
+    tech: ["the product does not work", "I get an error"],
+  }),
+  refund: noul({
+    yes: ["I want a refund", "give me my money back"],
+    no: ["I do not want a refund", "a replacement is fine"],
+  }),
+});
+
+const { team, refund } = triage.classify("The box arrived empty and I want my money back");
+
+team.value;        // "shipping"
+team.confidence;   // 0.63
+refund.value;      // true
+refund.confidence; // 0.72
+```
+
+| Question        | Use                                   | `value`                          | When nothing is clear |
+| --------------- | ------------------------------------- | -------------------------------- | --------------------- |
+| `choice(labels)` | One label out of several             | The label with the highest score | `undefined`           |
+| `anyOf(labels)` | Every label that applies, such as tags | A list, highest score first     | An empty list         |
+| `noul({ yes, no })` | A yes or a no                     | `true` or `false`                | `undefined`           |
+
+`choice` and `noul` are named after the question types of [Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev), a hosted model for typed decisions. They work differently here: Jev reads an instruction and returns a probability, Sortline learns from examples and returns a match score.
+
+- **Labels need examples.** They are learned like the examples of `intent.like`, with the same [language knowledge](#language-knowledge). The name of a label or question means nothing to the engine, so a question cannot be asked in words, such as "Is the customer angry?".
+- **Unclear is an answer.** A label counts when its score reaches the threshold. "hello" scores 0 on every label above, so both values are `undefined`. Handle that case, for example by asking a person.
+- **A no needs evidence.** `noul` requires examples for both sides. A message that does not mention a refund is not a "no".
+- **Questions are independent.** Each one learns only from its own examples. Adding a question never changes the answers to another.
+- **Confidence** is the score of the chosen label, and 0 when there is none. For `anyOf` it is the lowest score in the list. It is a match score, not a probability, see [Confidence](#confidence).
+- **Scores** has every label with its score and deciding words, highest first. Use it to see how close the others were.
+- **Labels must differ.** Labels of one `choice` or `noul` that share examples [clash](#clash-detection), and creating the question throws. Labels of `anyOf` may overlap.
+- **Several subjects in one message lower each score.** With `anyOf`, a message about two things can miss one of them. A lower threshold on that question helps.
+
+`threshold` and `synonyms` work as on a router, and are set per question:
+
+```ts
+const topics = anyOf(
+  { damage: ["it arrived broken"], delay: ["still waiting for my parcel"] },
+  { threshold: 0.4, synonyms: [["parcel", "shipment"]] },
+);
+```
+
+A question learns when it is created, so a mistake in it fails at startup. `classifier` only groups questions: it learns nothing itself, has no options, and gives the same answers as the questions do alone.
+
+### With a router
+
+Use a router when each message goes to one place. Use questions when you need facts, to store, filter or decide with. To route on the answers, pass them as fields:
+
+```ts
+const router = sortline({
+  routes: [
+    { name: "refund-shipping", when: and(field("refund").eq(true), field("team").eq("shipping")), priority: 1 },
+    { name: "shipping", when: field("team").eq("shipping") },
+  ],
+  fallback: { name: "human" },
+});
+
+const { team, refund } = triage.classify(text);
+router.route({ text, team: team.value, refund: refund.value });
+```
+
+An `undefined` value counts as a missing field, so `eq` does not match it.
+
+### Types
+
+```ts
+export function classifier<const Q extends Questions>(
+  questions: Q,
+): Classifier<Q>;
+
+export function choice<const L extends string>(
+  labels: Readonly<Record<L, Examples>>,
+  options?: QuestionOptions,
+): Question<L | undefined>;
+
+export function anyOf<const L extends string>(
+  labels: Readonly<Record<L, Examples>>,
+  options?: QuestionOptions,
+): Question<readonly L[]>;
+
+export function noul(
+  examples: { readonly yes: Examples; readonly no: Examples },
+  options?: QuestionOptions,
+): Question<boolean | undefined>;
+
+export type Examples = string | readonly string[];
+export type Questions = Readonly<Record<string, Question<unknown>>>;
+
+export interface QuestionOptions {
+  readonly threshold?: number;
+  readonly synonyms?: readonly (readonly string[])[];
+}
+
+export interface Question<V> {
+  classify(input: string | RouteInput): Answer<V>;
+}
+
+export interface Classifier<Q extends Questions> {
+  classify(input: string | RouteInput): {
+    readonly [K in keyof Q]: Answer<Q[K] extends Question<infer V> ? V : never>;
+  };
+}
+
+export interface Answer<V> {
+  readonly value: V;
+  readonly confidence: number;
+  readonly scores: readonly Score[];
+}
+
+export interface Score {
+  /** For `noul`: "yes" or "no". */
+  readonly label: string;
+  readonly confidence: number;
+  readonly terms: readonly string[];
+}
+```
+
+### Not included
+
+- A scale, such as calm, annoyed, furious. The levels have an order, but scores for words do not. `choice` with those labels works, without the order.
+- An answer that is always given. The highest score is in `scores` if you want to guess.
+
 ## Errors
 
 Configuration is checked when the condition or router is created, so a bad route fails at startup. The error is a `SortlineConfigError`. Causes:
@@ -592,7 +740,7 @@ Three principles decide every trade-off, in this order: stable, small, light.
 
 **Small bundle**
 
-- The addon for macOS on Apple Silicon, English knowledge included, is 749 kB, or 354 kB gzipped. Users download only the one for their platform.
+- The addon for macOS on Apple Silicon, English knowledge included, is 799 kB, or 372 kB gzipped. Users download only the one for their platform.
 - Language knowledge is plain data, separate from the logic, so another language can be added without growing the default bundle.
 
 **Light on the CPU**
