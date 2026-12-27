@@ -10,6 +10,7 @@ A small TypeScript app that reads support tickets, decides where each one goes, 
 | [src/server.ts](src/server.ts)   | The same router behind an HTTP endpoint                       |
 | [src/large.ts](src/large.ts)     | A second app: a service desk with 512 intents, read from [data](data) |
 | [src/lazy.ts](src/lazy.ts)       | The same service desk, where each department loads when it is first needed |
+| [src/questions.ts](src/questions.ts) | Asks questions about a message with `choice`, `noul` and `classifier` |
 
 ## Run it
 
@@ -44,6 +45,12 @@ The actions only return a line of text. Replace them with calls to your own syst
 A ticket does not have to repeat an example. "Website not seem working" is an incident, because "not seem working" means the same as "does not work" and "website" is in an example too. Typos and other word forms count as well.
 
 It works on words, not on meaning. "any idea when it gets here?" shares too few words with the examples of `tracking`, so it goes to `human`. To route such tickets, add one as an example.
+
+## Questions
+
+`pnpm demo:questions` does not route. It asks which team a message is for (`choice`), whether a customer's problem is solved (`noul`), and two questions at once (`classifier`). The app then decides what to do with the answers.
+
+An answer can be unclear: its value is `undefined` when no label scores high enough. Decide what your app does then. The example leaves the ticket open, asks a person, or asks the customer.
 
 ## Many intents
 

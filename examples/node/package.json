@@ -10,6 +10,7 @@
     "demo": "node src/demo.ts",
     "demo:large": "node src/large.ts",
     "demo:lazy": "node src/lazy.ts",
+    "demo:questions": "node src/questions.ts",
     "start": "node src/server.ts"
   },
   "dependencies": {
