@@ -1,0 +1,82 @@
+{
+  "business-flight": {
+    "start": ["I want to apply for the business flight", "request the business flight", "how do I sign up for the business flight", "please register me for the business flight", "I would like to have the business flight"],
+    "cancel": ["cancel my business flight", "withdraw my request for the business flight", "I no longer want the business flight", "please stop my business flight"],
+    "change": ["change my business flight", "I need to update my business flight", "adjust the details of my business flight", "there is a mistake in my business flight that has to be corrected"],
+    "status": ["what is the status of my business flight", "is my business flight approved yet", "I am still waiting for an answer about my business flight", "has my business flight been processed"],
+    "cost": ["how much does the business flight cost", "what is the price of the business flight", "who pays for the business flight", "is the business flight free of charge"],
+    "rules": ["what are the rules for the business flight", "where is the policy on the business flight", "am I allowed to have the business flight", "who is eligible for the business flight"],
+    "deadline": ["what is the deadline for the business flight", "until when can I ask for the business flight", "by which date do I have to arrange the business flight", "is it too late for the business flight"],
+    "contact": ["who can I talk to about the business flight", "who is responsible for the business flight", "which colleague handles the business flight", "I want to speak with somebody about the business flight"]
+  },
+  "hotel-room": {
+    "start": ["I want to apply for the hotel room", "request the hotel room", "how do I sign up for the hotel room", "please register me for the hotel room", "I would like to have the hotel room"],
+    "cancel": ["cancel my hotel room", "withdraw my request for the hotel room", "I no longer want the hotel room", "please stop my hotel room"],
+    "change": ["change my hotel room", "I need to update my hotel room", "adjust the details of my hotel room", "there is a mistake in my hotel room that has to be corrected"],
+    "status": ["what is the status of my hotel room", "is my hotel room approved yet", "I am still waiting for an answer about my hotel room", "has my hotel room been processed"],
+    "cost": ["how much does the hotel room cost", "what is the price of the hotel room", "who pays for the hotel room", "is the hotel room free of charge"],
+    "rules": ["what are the rules for the hotel room", "where is the policy on the hotel room", "am I allowed to have the hotel room", "who is eligible for the hotel room"],
+    "deadline": ["what is the deadline for the hotel room", "until when can I ask for the hotel room", "by which date do I have to arrange the hotel room", "is it too late for the hotel room"],
+    "contact": ["who can I talk to about the hotel room", "who is responsible for the hotel room", "which colleague handles the hotel room", "I want to speak with somebody about the hotel room"]
+  },
+  "rental-car": {
+    "start": ["I want to apply for the rental car", "request the rental car", "how do I sign up for the rental car", "please register me for the rental car", "I would like to have the rental car"],
+    "cancel": ["cancel my rental car", "withdraw my request for the rental car", "I no longer want the rental car", "please stop my rental car"],
+    "change": ["change my rental car", "I need to update my rental car", "adjust the details of my rental car", "there is a mistake in my rental car that has to be corrected"],
+    "status": ["what is the status of my rental car", "is my rental car approved yet", "I am still waiting for an answer about my rental car", "has my rental car been processed"],
+    "cost": ["how much does the rental car cost", "what is the price of the rental car", "who pays for the rental car", "is the rental car free of charge"],
+    "rules": ["what are the rules for the rental car", "where is the policy on the rental car", "am I allowed to have the rental car", "who is eligible for the rental car"],
+    "deadline": ["what is the deadline for the rental car", "until when can I ask for the rental car", "by which date do I have to arrange the rental car", "is it too late for the rental car"],
+    "contact": ["who can I talk to about the rental car", "who is responsible for the rental car", "which colleague handles the rental car", "I want to speak with somebody about the rental car"]
+  },
+  "train-ticket": {
+    "start": ["I want to apply for the train ticket", "request the train ticket", "how do I sign up for the train ticket", "please register me for the train ticket", "I would like to have the train ticket"],
+    "cancel": ["cancel my train ticket", "withdraw my request for the train ticket", "I no longer want the train ticket", "please stop my train ticket"],
+    "change": ["change my train ticket", "I need to update my train ticket", "adjust the details of my train ticket", "there is a mistake in my train ticket that has to be corrected"],
+    "status": ["what is the status of my train ticket", "is my train ticket approved yet", "I am still waiting for an answer about my train ticket", "has my train ticket been processed"],
+    "cost": ["how much does the train ticket cost", "what is the price of the train ticket", "who pays for the train ticket", "is the train ticket free of charge"],
+    "rules": ["what are the rules for the train ticket", "where is the policy on the train ticket", "am I allowed to have the train ticket", "who is eligible for the train ticket"],
+    "deadline": ["what is the deadline for the train ticket", "until when can I ask for the train ticket", "by which date do I have to arrange the train ticket", "is it too late for the train ticket"],
+    "contact": ["who can I talk to about the train ticket", "who is responsible for the train ticket", "which colleague handles the train ticket", "I want to speak with somebody about the train ticket"]
+  },
+  "travel-visa": {
+    "start": ["I want to apply for the travel visa", "request the travel visa", "how do I sign up for the travel visa", "please register me for the travel visa", "I would like to have the travel visa"],
+    "cancel": ["cancel my travel visa", "withdraw my request for the travel visa", "I no longer want the travel visa", "please stop my travel visa"],
+    "change": ["change my travel visa", "I need to update my travel visa", "adjust the details of my travel visa", "there is a mistake in my travel visa that has to be corrected"],
+    "status": ["what is the status of my travel visa", "is my travel visa approved yet", "I am still waiting for an answer about my travel visa", "has my travel visa been processed"],
+    "cost": ["how much does the travel visa cost", "what is the price of the travel visa", "who pays for the travel visa", "is the travel visa free of charge"],
+    "rules": ["what are the rules for the travel visa", "where is the policy on the travel visa", "am I allowed to have the travel visa", "who is eligible for the travel visa"],
+    "deadline": ["what is the deadline for the travel visa", "until when can I ask for the travel visa", "by which date do I have to arrange the travel visa", "is it too late for the travel visa"],
+    "contact": ["who can I talk to about the travel visa", "who is responsible for the travel visa", "which colleague handles the travel visa", "I want to speak with somebody about the travel visa"]
+  },
+  "airport-taxi": {
+    "start": ["I want to apply for the airport taxi", "request the airport taxi", "how do I sign up for the airport taxi", "please register me for the airport taxi", "I would like to have the airport taxi"],
+    "cancel": ["cancel my airport taxi", "withdraw my request for the airport taxi", "I no longer want the airport taxi", "please stop my airport taxi"],
+    "change": ["change my airport taxi", "I need to update my airport taxi", "adjust the details of my airport taxi", "there is a mistake in my airport taxi that has to be corrected"],
+    "status": ["what is the status of my airport taxi", "is my airport taxi approved yet", "I am still waiting for an answer about my airport taxi", "has my airport taxi been processed"],
+    "cost": ["how much does the airport taxi cost", "what is the price of the airport taxi", "who pays for the airport taxi", "is the airport taxi free of charge"],
+    "rules": ["what are the rules for the airport taxi", "where is the policy on the airport taxi", "am I allowed to have the airport taxi", "who is eligible for the airport taxi"],
+    "deadline": ["what is the deadline for the airport taxi", "until when can I ask for the airport taxi", "by which date do I have to arrange the airport taxi", "is it too late for the airport taxi"],
+    "contact": ["who can I talk to about the airport taxi", "who is responsible for the airport taxi", "which colleague handles the airport taxi", "I want to speak with somebody about the airport taxi"]
+  },
+  "travel-insurance": {
+    "start": ["I want to apply for the travel insurance", "request the travel insurance", "how do I sign up for the travel insurance", "please register me for the travel insurance", "I would like to have the travel insurance"],
+    "cancel": ["cancel my travel insurance", "withdraw my request for the travel insurance", "I no longer want the travel insurance", "please stop my travel insurance"],
+    "change": ["change my travel insurance", "I need to update my travel insurance", "adjust the details of my travel insurance", "there is a mistake in my travel insurance that has to be corrected"],
+    "status": ["what is the status of my travel insurance", "is my travel insurance approved yet", "I am still waiting for an answer about my travel insurance", "has my travel insurance been processed"],
+    "cost": ["how much does the travel insurance cost", "what is the price of the travel insurance", "who pays for the travel insurance", "is the travel insurance free of charge"],
+    "rules": ["what are the rules for the travel insurance", "where is the policy on the travel insurance", "am I allowed to have the travel insurance", "who is eligible for the travel insurance"],
+    "deadline": ["what is the deadline for the travel insurance", "until when can I ask for the travel insurance", "by which date do I have to arrange the travel insurance", "is it too late for the travel insurance"],
+    "contact": ["who can I talk to about the travel insurance", "who is responsible for the travel insurance", "which colleague handles the travel insurance", "I want to speak with somebody about the travel insurance"]
+  },
+  "parking-spot": {
+    "start": ["I want to apply for the parking spot", "request the parking spot", "how do I sign up for the parking spot", "please register me for the parking spot", "I would like to have the parking spot"],
+    "cancel": ["cancel my parking spot", "withdraw my request for the parking spot", "I no longer want the parking spot", "please stop my parking spot"],
+    "change": ["change my parking spot", "I need to update my parking spot", "adjust the details of my parking spot", "there is a mistake in my parking spot that has to be corrected"],
+    "status": ["what is the status of my parking spot", "is my parking spot approved yet", "I am still waiting for an answer about my parking spot", "has my parking spot been processed"],
+    "cost": ["how much does the parking spot cost", "what is the price of the parking spot", "who pays for the parking spot", "is the parking spot free of charge"],
+    "rules": ["what are the rules for the parking spot", "where is the policy on the parking spot", "am I allowed to have the parking spot", "who is eligible for the parking spot"],
+    "deadline": ["what is the deadline for the parking spot", "until when can I ask for the parking spot", "by which date do I have to arrange the parking spot", "is it too late for the parking spot"],
+    "contact": ["who can I talk to about the parking spot", "who is responsible for the parking spot", "which colleague handles the parking spot", "I want to speak with somebody about the parking spot"]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "vacation": {
+    "start": ["I want to apply for vacation", "request vacation", "how do I sign up for vacation", "please register me for vacation", "I would like to have vacation"],
+    "cancel": ["cancel my vacation", "withdraw my request for vacation", "I no longer want vacation", "please stop my vacation"],
+    "change": ["change my vacation", "I need to update my vacation", "adjust the details of my vacation", "there is a mistake in my vacation that has to be corrected"],
+    "status": ["what is the status of my vacation", "is my vacation approved yet", "I am still waiting for an answer about my vacation", "has my vacation been processed"],
+    "cost": ["how much does vacation cost", "what is the price of vacation", "who pays for vacation", "is vacation free of charge"],
+    "rules": ["what are the rules for vacation", "where is the policy on vacation", "am I allowed to have vacation", "who is eligible for vacation"],
+    "deadline": ["what is the deadline for vacation", "until when can I ask for vacation", "by which date do I have to arrange vacation", "is it too late for vacation"],
+    "contact": ["who can I talk to about vacation", "who is responsible for vacation", "which colleague handles vacation", "I want to speak with somebody about vacation"]
+  },
+  "parental-leave": {
+    "start": ["I want to apply for parental leave", "request parental leave", "how do I sign up for parental leave", "please register me for parental leave", "I would like to have parental leave"],
+    "cancel": ["cancel my parental leave", "withdraw my request for parental leave", "I no longer want parental leave", "please stop my parental leave"],
+    "change": ["change my parental leave", "I need to update my parental leave", "adjust the details of my parental leave", "there is a mistake in my parental leave that has to be corrected"],
+    "status": ["what is the status of my parental leave", "is my parental leave approved yet", "I am still waiting for an answer about my parental leave", "has my parental leave been processed"],
+    "cost": ["how much does parental leave cost", "what is the price of parental leave", "who pays for parental leave", "is parental leave free of charge"],
+    "rules": ["what are the rules for parental leave", "where is the policy on parental leave", "am I allowed to have parental leave", "who is eligible for parental leave"],
+    "deadline": ["what is the deadline for parental leave", "until when can I ask for parental leave", "by which date do I have to arrange parental leave", "is it too late for parental leave"],
+    "contact": ["who can I talk to about parental leave", "who is responsible for parental leave", "which colleague handles parental leave", "I want to speak with somebody about parental leave"]
+  },
+  "sick-leave": {
+    "start": ["I want to apply for sick leave", "request sick leave", "how do I sign up for sick leave", "please register me for sick leave", "I would like to have sick leave"],
+    "cancel": ["cancel my sick leave", "withdraw my request for sick leave", "I no longer want sick leave", "please stop my sick leave"],
+    "change": ["change my sick leave", "I need to update my sick leave", "adjust the details of my sick leave", "there is a mistake in my sick leave that has to be corrected"],
+    "status": ["what is the status of my sick leave", "is my sick leave approved yet", "I am still waiting for an answer about my sick leave", "has my sick leave been processed"],
+    "cost": ["how much does sick leave cost", "what is the price of sick leave", "who pays for sick leave", "is sick leave free of charge"],
+    "rules": ["what are the rules for sick leave", "where is the policy on sick leave", "am I allowed to have sick leave", "who is eligible for sick leave"],
+    "deadline": ["what is the deadline for sick leave", "until when can I ask for sick leave", "by which date do I have to arrange sick leave", "is it too late for sick leave"],
+    "contact": ["who can I talk to about sick leave", "who is responsible for sick leave", "which colleague handles sick leave", "I want to speak with somebody about sick leave"]
+  },
+  "sabbatical": {
+    "start": ["I want to apply for a sabbatical", "request a sabbatical", "how do I sign up for a sabbatical", "please register me for a sabbatical", "I would like to have a sabbatical"],
+    "cancel": ["cancel my sabbatical", "withdraw my request for a sabbatical", "I no longer want a sabbatical", "please stop my sabbatical"],
+    "change": ["change my sabbatical", "I need to update my sabbatical", "adjust the details of my sabbatical", "there is a mistake in my sabbatical that has to be corrected"],
+    "status": ["what is the status of my sabbatical", "is my sabbatical approved yet", "I am still waiting for an answer about my sabbatical", "has my sabbatical been processed"],
+    "cost": ["how much does a sabbatical cost", "what is the price of a sabbatical", "who pays for a sabbatical", "is a sabbatical free of charge"],
+    "rules": ["what are the rules for a sabbatical", "where is the policy on a sabbatical", "am I allowed to have a sabbatical", "who is eligible for a sabbatical"],
+    "deadline": ["what is the deadline for a sabbatical", "until when can I ask for a sabbatical", "by which date do I have to arrange a sabbatical", "is it too late for a sabbatical"],
+    "contact": ["who can I talk to about a sabbatical", "who is responsible for a sabbatical", "which colleague handles a sabbatical", "I want to speak with somebody about a sabbatical"]
+  },
+  "unpaid-leave": {
+    "start": ["I want to apply for unpaid leave", "request unpaid leave", "how do I sign up for unpaid leave", "please register me for unpaid leave", "I would like to have unpaid leave"],
+    "cancel": ["cancel my unpaid leave", "withdraw my request for unpaid leave", "I no longer want unpaid leave", "please stop my unpaid leave"],
+    "change": ["change my unpaid leave", "I need to update my unpaid leave", "adjust the details of my unpaid leave", "there is a mistake in my unpaid leave that has to be corrected"],
+    "status": ["what is the status of my unpaid leave", "is my unpaid leave approved yet", "I am still waiting for an answer about my unpaid leave", "has my unpaid leave been processed"],
+    "cost": ["how much does unpaid leave cost", "what is the price of unpaid leave", "who pays for unpaid leave", "is unpaid leave free of charge"],
+    "rules": ["what are the rules for unpaid leave", "where is the policy on unpaid leave", "am I allowed to have unpaid leave", "who is eligible for unpaid leave"],
+    "deadline": ["what is the deadline for unpaid leave", "until when can I ask for unpaid leave", "by which date do I have to arrange unpaid leave", "is it too late for unpaid leave"],
+    "contact": ["who can I talk to about unpaid leave", "who is responsible for unpaid leave", "which colleague handles unpaid leave", "I want to speak with somebody about unpaid leave"]
+  },
+  "bereavement-leave": {
+    "start": ["I want to apply for bereavement leave", "request bereavement leave", "how do I sign up for bereavement leave", "please register me for bereavement leave", "I would like to have bereavement leave"],
+    "cancel": ["cancel my bereavement leave", "withdraw my request for bereavement leave", "I no longer want bereavement leave", "please stop my bereavement leave"],
+    "change": ["change my bereavement leave", "I need to update my bereavement leave", "adjust the details of my bereavement leave", "there is a mistake in my bereavement leave that has to be corrected"],
+    "status": ["what is the status of my bereavement leave", "is my bereavement leave approved yet", "I am still waiting for an answer about my bereavement leave", "has my bereavement leave been processed"],
+    "cost": ["how much does bereavement leave cost", "what is the price of bereavement leave", "who pays for bereavement leave", "is bereavement leave free of charge"],
+    "rules": ["what are the rules for bereavement leave", "where is the policy on bereavement leave", "am I allowed to have bereavement leave", "who is eligible for bereavement leave"],
+    "deadline": ["what is the deadline for bereavement leave", "until when can I ask for bereavement leave", "by which date do I have to arrange bereavement leave", "is it too late for bereavement leave"],
+    "contact": ["who can I talk to about bereavement leave", "who is responsible for bereavement leave", "which colleague handles bereavement leave", "I want to speak with somebody about bereavement leave"]
+  },
+  "study-leave": {
+    "start": ["I want to apply for study leave", "request study leave", "how do I sign up for study leave", "please register me for study leave", "I would like to have study leave"],
+    "cancel": ["cancel my study leave", "withdraw my request for study leave", "I no longer want study leave", "please stop my study leave"],
+    "change": ["change my study leave", "I need to update my study leave", "adjust the details of my study leave", "there is a mistake in my study leave that has to be corrected"],
+    "status": ["what is the status of my study leave", "is my study leave approved yet", "I am still waiting for an answer about my study leave", "has my study leave been processed"],
+    "cost": ["how much does study leave cost", "what is the price of study leave", "who pays for study leave", "is study leave free of charge"],
+    "rules": ["what are the rules for study leave", "where is the policy on study leave", "am I allowed to have study leave", "who is eligible for study leave"],
+    "deadline": ["what is the deadline for study leave", "until when can I ask for study leave", "by which date do I have to arrange study leave", "is it too late for study leave"],
+    "contact": ["who can I talk to about study leave", "who is responsible for study leave", "which colleague handles study leave", "I want to speak with somebody about study leave"]
+  },
+  "public-holiday-swap": {
+    "start": ["I want to apply for a public holiday swap", "request a public holiday swap", "how do I sign up for a public holiday swap", "please register me for a public holiday swap", "I would like to have a public holiday swap"],
+    "cancel": ["cancel my public holiday swap", "withdraw my request for a public holiday swap", "I no longer want a public holiday swap", "please stop my public holiday swap"],
+    "change": ["change my public holiday swap", "I need to update my public holiday swap", "adjust the details of my public holiday swap", "there is a mistake in my public holiday swap that has to be corrected"],
+    "status": ["what is the status of my public holiday swap", "is my public holiday swap approved yet", "I am still waiting for an answer about my public holiday swap", "has my public holiday swap been processed"],
+    "cost": ["how much does a public holiday swap cost", "what is the price of a public holiday swap", "who pays for a public holiday swap", "is a public holiday swap free of charge"],
+    "rules": ["what are the rules for a public holiday swap", "where is the policy on a public holiday swap", "am I allowed to have a public holiday swap", "who is eligible for a public holiday swap"],
+    "deadline": ["what is the deadline for a public holiday swap", "until when can I ask for a public holiday swap", "by which date do I have to arrange a public holiday swap", "is it too late for a public holiday swap"],
+    "contact": ["who can I talk to about a public holiday swap", "who is responsible for a public holiday swap", "which colleague handles a public holiday swap", "I want to speak with somebody about a public holiday swap"]
+  }
+}

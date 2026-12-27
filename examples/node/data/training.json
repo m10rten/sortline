@@ -1,0 +1,82 @@
+{
+  "language-course": {
+    "start": ["I want to apply for the language course", "request the language course", "how do I sign up for the language course", "please register me for the language course", "I would like to have the language course"],
+    "cancel": ["cancel my language course", "withdraw my request for the language course", "I no longer want the language course", "please stop my language course"],
+    "change": ["change my language course", "I need to update my language course", "adjust the details of my language course", "there is a mistake in my language course that has to be corrected"],
+    "status": ["what is the status of my language course", "is my language course approved yet", "I am still waiting for an answer about my language course", "has my language course been processed"],
+    "cost": ["how much does the language course cost", "what is the price of the language course", "who pays for the language course", "is the language course free of charge"],
+    "rules": ["what are the rules for the language course", "where is the policy on the language course", "am I allowed to have the language course", "who is eligible for the language course"],
+    "deadline": ["what is the deadline for the language course", "until when can I ask for the language course", "by which date do I have to arrange the language course", "is it too late for the language course"],
+    "contact": ["who can I talk to about the language course", "who is responsible for the language course", "which colleague handles the language course", "I want to speak with somebody about the language course"]
+  },
+  "first-aid-course": {
+    "start": ["I want to apply for the first aid course", "request the first aid course", "how do I sign up for the first aid course", "please register me for the first aid course", "I would like to have the first aid course"],
+    "cancel": ["cancel my first aid course", "withdraw my request for the first aid course", "I no longer want the first aid course", "please stop my first aid course"],
+    "change": ["change my first aid course", "I need to update my first aid course", "adjust the details of my first aid course", "there is a mistake in my first aid course that has to be corrected"],
+    "status": ["what is the status of my first aid course", "is my first aid course approved yet", "I am still waiting for an answer about my first aid course", "has my first aid course been processed"],
+    "cost": ["how much does the first aid course cost", "what is the price of the first aid course", "who pays for the first aid course", "is the first aid course free of charge"],
+    "rules": ["what are the rules for the first aid course", "where is the policy on the first aid course", "am I allowed to have the first aid course", "who is eligible for the first aid course"],
+    "deadline": ["what is the deadline for the first aid course", "until when can I ask for the first aid course", "by which date do I have to arrange the first aid course", "is it too late for the first aid course"],
+    "contact": ["who can I talk to about the first aid course", "who is responsible for the first aid course", "which colleague handles the first aid course", "I want to speak with somebody about the first aid course"]
+  },
+  "leadership-program": {
+    "start": ["I want to apply for the leadership program", "request the leadership program", "how do I sign up for the leadership program", "please register me for the leadership program", "I would like to have the leadership program"],
+    "cancel": ["cancel my leadership program", "withdraw my request for the leadership program", "I no longer want the leadership program", "please stop my leadership program"],
+    "change": ["change my leadership program", "I need to update my leadership program", "adjust the details of my leadership program", "there is a mistake in my leadership program that has to be corrected"],
+    "status": ["what is the status of my leadership program", "is my leadership program approved yet", "I am still waiting for an answer about my leadership program", "has my leadership program been processed"],
+    "cost": ["how much does the leadership program cost", "what is the price of the leadership program", "who pays for the leadership program", "is the leadership program free of charge"],
+    "rules": ["what are the rules for the leadership program", "where is the policy on the leadership program", "am I allowed to have the leadership program", "who is eligible for the leadership program"],
+    "deadline": ["what is the deadline for the leadership program", "until when can I ask for the leadership program", "by which date do I have to arrange the leadership program", "is it too late for the leadership program"],
+    "contact": ["who can I talk to about the leadership program", "who is responsible for the leadership program", "which colleague handles the leadership program", "I want to speak with somebody about the leadership program"]
+  },
+  "conference-ticket": {
+    "start": ["I want to apply for the conference ticket", "request the conference ticket", "how do I sign up for the conference ticket", "please register me for the conference ticket", "I would like to have the conference ticket"],
+    "cancel": ["cancel my conference ticket", "withdraw my request for the conference ticket", "I no longer want the conference ticket", "please stop my conference ticket"],
+    "change": ["change my conference ticket", "I need to update my conference ticket", "adjust the details of my conference ticket", "there is a mistake in my conference ticket that has to be corrected"],
+    "status": ["what is the status of my conference ticket", "is my conference ticket approved yet", "I am still waiting for an answer about my conference ticket", "has my conference ticket been processed"],
+    "cost": ["how much does the conference ticket cost", "what is the price of the conference ticket", "who pays for the conference ticket", "is the conference ticket free of charge"],
+    "rules": ["what are the rules for the conference ticket", "where is the policy on the conference ticket", "am I allowed to have the conference ticket", "who is eligible for the conference ticket"],
+    "deadline": ["what is the deadline for the conference ticket", "until when can I ask for the conference ticket", "by which date do I have to arrange the conference ticket", "is it too late for the conference ticket"],
+    "contact": ["who can I talk to about the conference ticket", "who is responsible for the conference ticket", "which colleague handles the conference ticket", "I want to speak with somebody about the conference ticket"]
+  },
+  "coding-workshop": {
+    "start": ["I want to apply for the coding workshop", "request the coding workshop", "how do I sign up for the coding workshop", "please register me for the coding workshop", "I would like to have the coding workshop"],
+    "cancel": ["cancel my coding workshop", "withdraw my request for the coding workshop", "I no longer want the coding workshop", "please stop my coding workshop"],
+    "change": ["change my coding workshop", "I need to update my coding workshop", "adjust the details of my coding workshop", "there is a mistake in my coding workshop that has to be corrected"],
+    "status": ["what is the status of my coding workshop", "is my coding workshop approved yet", "I am still waiting for an answer about my coding workshop", "has my coding workshop been processed"],
+    "cost": ["how much does the coding workshop cost", "what is the price of the coding workshop", "who pays for the coding workshop", "is the coding workshop free of charge"],
+    "rules": ["what are the rules for the coding workshop", "where is the policy on the coding workshop", "am I allowed to have the coding workshop", "who is eligible for the coding workshop"],
+    "deadline": ["what is the deadline for the coding workshop", "until when can I ask for the coding workshop", "by which date do I have to arrange the coding workshop", "is it too late for the coding workshop"],
+    "contact": ["who can I talk to about the coding workshop", "who is responsible for the coding workshop", "which colleague handles the coding workshop", "I want to speak with somebody about the coding workshop"]
+  },
+  "mentor-program": {
+    "start": ["I want to apply for the mentor program", "request the mentor program", "how do I sign up for the mentor program", "please register me for the mentor program", "I would like to have the mentor program"],
+    "cancel": ["cancel my mentor program", "withdraw my request for the mentor program", "I no longer want the mentor program", "please stop my mentor program"],
+    "change": ["change my mentor program", "I need to update my mentor program", "adjust the details of my mentor program", "there is a mistake in my mentor program that has to be corrected"],
+    "status": ["what is the status of my mentor program", "is my mentor program approved yet", "I am still waiting for an answer about my mentor program", "has my mentor program been processed"],
+    "cost": ["how much does the mentor program cost", "what is the price of the mentor program", "who pays for the mentor program", "is the mentor program free of charge"],
+    "rules": ["what are the rules for the mentor program", "where is the policy on the mentor program", "am I allowed to have the mentor program", "who is eligible for the mentor program"],
+    "deadline": ["what is the deadline for the mentor program", "until when can I ask for the mentor program", "by which date do I have to arrange the mentor program", "is it too late for the mentor program"],
+    "contact": ["who can I talk to about the mentor program", "who is responsible for the mentor program", "which colleague handles the mentor program", "I want to speak with somebody about the mentor program"]
+  },
+  "safety-training": {
+    "start": ["I want to apply for the safety training", "request the safety training", "how do I sign up for the safety training", "please register me for the safety training", "I would like to have the safety training"],
+    "cancel": ["cancel my safety training", "withdraw my request for the safety training", "I no longer want the safety training", "please stop my safety training"],
+    "change": ["change my safety training", "I need to update my safety training", "adjust the details of my safety training", "there is a mistake in my safety training that has to be corrected"],
+    "status": ["what is the status of my safety training", "is my safety training approved yet", "I am still waiting for an answer about my safety training", "has my safety training been processed"],
+    "cost": ["how much does the safety training cost", "what is the price of the safety training", "who pays for the safety training", "is the safety training free of charge"],
+    "rules": ["what are the rules for the safety training", "where is the policy on the safety training", "am I allowed to have the safety training", "who is eligible for the safety training"],
+    "deadline": ["what is the deadline for the safety training", "until when can I ask for the safety training", "by which date do I have to arrange the safety training", "is it too late for the safety training"],
+    "contact": ["who can I talk to about the safety training", "who is responsible for the safety training", "which colleague handles the safety training", "I want to speak with somebody about the safety training"]
+  },
+  "presentation-class": {
+    "start": ["I want to apply for the presentation class", "request the presentation class", "how do I sign up for the presentation class", "please register me for the presentation class", "I would like to have the presentation class"],
+    "cancel": ["cancel my presentation class", "withdraw my request for the presentation class", "I no longer want the presentation class", "please stop my presentation class"],
+    "change": ["change my presentation class", "I need to update my presentation class", "adjust the details of my presentation class", "there is a mistake in my presentation class that has to be corrected"],
+    "status": ["what is the status of my presentation class", "is my presentation class approved yet", "I am still waiting for an answer about my presentation class", "has my presentation class been processed"],
+    "cost": ["how much does the presentation class cost", "what is the price of the presentation class", "who pays for the presentation class", "is the presentation class free of charge"],
+    "rules": ["what are the rules for the presentation class", "where is the policy on the presentation class", "am I allowed to have the presentation class", "who is eligible for the presentation class"],
+    "deadline": ["what is the deadline for the presentation class", "until when can I ask for the presentation class", "by which date do I have to arrange the presentation class", "is it too late for the presentation class"],
+    "contact": ["who can I talk to about the presentation class", "who is responsible for the presentation class", "which colleague handles the presentation class", "I want to speak with somebody about the presentation class"]
+  }
+}

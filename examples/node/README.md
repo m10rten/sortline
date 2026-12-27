@@ -8,6 +8,8 @@ A small TypeScript app that reads support tickets, decides where each one goes, 
 | [src/actions.ts](src/actions.ts) | What happens for each route, checked by the compiler          |
 | [src/demo.ts](src/demo.ts)       | Routes loosely worded tickets and explains one decision       |
 | [src/server.ts](src/server.ts)   | The same router behind an HTTP endpoint                       |
+| [src/large.ts](src/large.ts)     | A second app: a service desk with 512 intents, read from [data](data) |
+| [src/lazy.ts](src/lazy.ts)       | The same service desk, where each department loads when it is first needed |
 
 ## Run it
 
@@ -42,6 +44,18 @@ The actions only return a line of text. Replace them with calls to your own syst
 A ticket does not have to repeat an example. "Website not seem working" is an incident, because "not seem working" means the same as "does not work" and "website" is in an example too. Typos and other word forms count as well.
 
 It works on words, not on meaning. "any idea when it gets here?" shares too few words with the examples of `tracking`, so it goes to `human`. To route such tickets, add one as an example.
+
+## Many intents
+
+`pnpm demo:large` learns 512 intents from 2,136 examples. The examples are not in the code: [data](data) has one JSON file per department, and [src/service-desk.ts](src/service-desk.ts) turns them into routes. The phrases were generated from templates, so replace them with what your users write.
+
+The routes have three levels: department, subject and kind of request, such as `it.printer.slow`. Keep such levels. In one flat list, "the printer is slow" and "the printer is broken" share most of their words, and the router reports more than a thousand clashes. With levels, a message that only names its subject also stops there: "question about my headset" goes to `it.headset`.
+
+## Lazy loading
+
+`pnpm demo:lazy` starts with a small router that only picks the department. The first message for a department imports its file and learns it. Later messages use the router that is already there. On an Apple Silicon laptop the first message takes about 10 ms, and the next ones less than 0.1 ms.
+
+Use this when a process handles few of the subjects, or has to start fast. Learning all 512 intents at the start takes about 100 ms, so a server does not need it. Two costs: the first router needs its own examples, and a clash inside a department shows up when it loads, not when the app starts.
 
 ## Try
 

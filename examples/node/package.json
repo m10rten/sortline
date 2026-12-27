@@ -8,6 +8,8 @@
   "scripts": {
     "check": "tsc",
     "demo": "node src/demo.ts",
+    "demo:large": "node src/large.ts",
+    "demo:lazy": "node src/lazy.ts",
     "start": "node src/server.ts"
   },
   "dependencies": {

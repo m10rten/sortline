@@ -1,0 +1,82 @@
+{
+  "coffee-machine": {
+    "request": ["I need a new coffee machine", "can I get a coffee machine", "please order a coffee machine for me", "request a coffee machine", "I would like to have a coffee machine"],
+    "broken": ["the coffee machine is broken", "the coffee machine does not work", "my coffee machine stopped working", "there is an error with the coffee machine", "the coffee machine has a defect"],
+    "howto": ["how do I use the coffee machine", "is there a manual for the coffee machine", "explain how the coffee machine works", "I need instructions for the coffee machine"],
+    "move": ["move the coffee machine to another desk", "bring the coffee machine to a different location", "relocate the coffee machine", "I am moving and the coffee machine has to come along"],
+    "dirty": ["the coffee machine is dirty", "please clean the coffee machine", "there is a stain on the coffee machine", "the coffee machine smells bad"],
+    "reserve": ["reserve the coffee machine", "book the coffee machine for tomorrow", "is the coffee machine free this afternoon", "I want to use the coffee machine at two o'clock"],
+    "noise": ["the coffee machine makes noise", "there is a strange sound from the coffee machine", "the coffee machine is too loud", "the coffee machine keeps humming"],
+    "empty": ["the coffee machine is empty", "refill the coffee machine", "there is nothing left in the coffee machine", "the coffee machine has run out"]
+  },
+  "fridge": {
+    "request": ["I need a new fridge", "can I get a fridge", "please order a fridge for me", "request a fridge", "I would like to have a fridge"],
+    "broken": ["the fridge is broken", "the fridge does not work", "my fridge stopped working", "there is an error with the fridge", "the fridge has a defect"],
+    "howto": ["how do I use the fridge", "is there a manual for the fridge", "explain how the fridge works", "I need instructions for the fridge"],
+    "move": ["move the fridge to another desk", "bring the fridge to a different location", "relocate the fridge", "I am moving and the fridge has to come along"],
+    "dirty": ["the fridge is dirty", "please clean the fridge", "there is a stain on the fridge", "the fridge smells bad"],
+    "reserve": ["reserve the fridge", "book the fridge for tomorrow", "is the fridge free this afternoon", "I want to use the fridge at two o'clock"],
+    "noise": ["the fridge makes noise", "there is a strange sound from the fridge", "the fridge is too loud", "the fridge keeps humming"],
+    "empty": ["the fridge is empty", "refill the fridge", "there is nothing left in the fridge", "the fridge has run out"]
+  },
+  "dishwasher": {
+    "request": ["I need a new dishwasher", "can I get a dishwasher", "please order a dishwasher for me", "request a dishwasher", "I would like to have a dishwasher"],
+    "broken": ["the dishwasher is broken", "the dishwasher does not work", "my dishwasher stopped working", "there is an error with the dishwasher", "the dishwasher has a defect"],
+    "howto": ["how do I use the dishwasher", "is there a manual for the dishwasher", "explain how the dishwasher works", "I need instructions for the dishwasher"],
+    "move": ["move the dishwasher to another desk", "bring the dishwasher to a different location", "relocate the dishwasher", "I am moving and the dishwasher has to come along"],
+    "dirty": ["the dishwasher is dirty", "please clean the dishwasher", "there is a stain on the dishwasher", "the dishwasher smells bad"],
+    "reserve": ["reserve the dishwasher", "book the dishwasher for tomorrow", "is the dishwasher free this afternoon", "I want to use the dishwasher at two o'clock"],
+    "noise": ["the dishwasher makes noise", "there is a strange sound from the dishwasher", "the dishwasher is too loud", "the dishwasher keeps humming"],
+    "empty": ["the dishwasher is empty", "refill the dishwasher", "there is nothing left in the dishwasher", "the dishwasher has run out"]
+  },
+  "whiteboard": {
+    "request": ["I need a new whiteboard", "can I get a whiteboard", "please order a whiteboard for me", "request a whiteboard", "I would like to have a whiteboard"],
+    "broken": ["the whiteboard is broken", "the whiteboard does not work", "my whiteboard stopped working", "there is an error with the whiteboard", "the whiteboard has a defect"],
+    "howto": ["how do I use the whiteboard", "is there a manual for the whiteboard", "explain how the whiteboard works", "I need instructions for the whiteboard"],
+    "move": ["move the whiteboard to another desk", "bring the whiteboard to a different location", "relocate the whiteboard", "I am moving and the whiteboard has to come along"],
+    "dirty": ["the whiteboard is dirty", "please clean the whiteboard", "there is a stain on the whiteboard", "the whiteboard smells bad"],
+    "reserve": ["reserve the whiteboard", "book the whiteboard for tomorrow", "is the whiteboard free this afternoon", "I want to use the whiteboard at two o'clock"],
+    "noise": ["the whiteboard makes noise", "there is a strange sound from the whiteboard", "the whiteboard is too loud", "the whiteboard keeps humming"],
+    "empty": ["the whiteboard is empty", "refill the whiteboard", "there is nothing left in the whiteboard", "the whiteboard has run out"]
+  },
+  "projector": {
+    "request": ["I need a new projector", "can I get a projector", "please order a projector for me", "request a projector", "I would like to have a projector"],
+    "broken": ["the projector is broken", "the projector does not work", "my projector stopped working", "there is an error with the projector", "the projector has a defect"],
+    "howto": ["how do I use the projector", "is there a manual for the projector", "explain how the projector works", "I need instructions for the projector"],
+    "move": ["move the projector to another desk", "bring the projector to a different location", "relocate the projector", "I am moving and the projector has to come along"],
+    "dirty": ["the projector is dirty", "please clean the projector", "there is a stain on the projector", "the projector smells bad"],
+    "reserve": ["reserve the projector", "book the projector for tomorrow", "is the projector free this afternoon", "I want to use the projector at two o'clock"],
+    "noise": ["the projector makes noise", "there is a strange sound from the projector", "the projector is too loud", "the projector keeps humming"],
+    "empty": ["the projector is empty", "refill the projector", "there is nothing left in the projector", "the projector has run out"]
+  },
+  "standing-desk": {
+    "request": ["I need a new standing desk", "can I get a standing desk", "please order a standing desk for me", "request a standing desk", "I would like to have a standing desk"],
+    "broken": ["the standing desk is broken", "the standing desk does not work", "my standing desk stopped working", "there is an error with the standing desk", "the standing desk has a defect"],
+    "howto": ["how do I use the standing desk", "is there a manual for the standing desk", "explain how the standing desk works", "I need instructions for the standing desk"],
+    "move": ["move the standing desk to another desk", "bring the standing desk to a different location", "relocate the standing desk", "I am moving and the standing desk has to come along"],
+    "dirty": ["the standing desk is dirty", "please clean the standing desk", "there is a stain on the standing desk", "the standing desk smells bad"],
+    "reserve": ["reserve the standing desk", "book the standing desk for tomorrow", "is the standing desk free this afternoon", "I want to use the standing desk at two o'clock"],
+    "noise": ["the standing desk makes noise", "there is a strange sound from the standing desk", "the standing desk is too loud", "the standing desk keeps humming"],
+    "empty": ["the standing desk is empty", "refill the standing desk", "there is nothing left in the standing desk", "the standing desk has run out"]
+  },
+  "water-cooler": {
+    "request": ["I need a new water cooler", "can I get a water cooler", "please order a water cooler for me", "request a water cooler", "I would like to have a water cooler"],
+    "broken": ["the water cooler is broken", "the water cooler does not work", "my water cooler stopped working", "there is an error with the water cooler", "the water cooler has a defect"],
+    "howto": ["how do I use the water cooler", "is there a manual for the water cooler", "explain how the water cooler works", "I need instructions for the water cooler"],
+    "move": ["move the water cooler to another desk", "bring the water cooler to a different location", "relocate the water cooler", "I am moving and the water cooler has to come along"],
+    "dirty": ["the water cooler is dirty", "please clean the water cooler", "there is a stain on the water cooler", "the water cooler smells bad"],
+    "reserve": ["reserve the water cooler", "book the water cooler for tomorrow", "is the water cooler free this afternoon", "I want to use the water cooler at two o'clock"],
+    "noise": ["the water cooler makes noise", "there is a strange sound from the water cooler", "the water cooler is too loud", "the water cooler keeps humming"],
+    "empty": ["the water cooler is empty", "refill the water cooler", "there is nothing left in the water cooler", "the water cooler has run out"]
+  },
+  "air-conditioner": {
+    "request": ["I need a new air conditioner", "can I get an air conditioner", "please order an air conditioner for me", "request an air conditioner", "I would like to have an air conditioner"],
+    "broken": ["the air conditioner is broken", "the air conditioner does not work", "my air conditioner stopped working", "there is an error with the air conditioner", "the air conditioner has a defect"],
+    "howto": ["how do I use the air conditioner", "is there a manual for the air conditioner", "explain how the air conditioner works", "I need instructions for the air conditioner"],
+    "move": ["move the air conditioner to another desk", "bring the air conditioner to a different location", "relocate the air conditioner", "I am moving and the air conditioner has to come along"],
+    "dirty": ["the air conditioner is dirty", "please clean the air conditioner", "there is a stain on the air conditioner", "the air conditioner smells bad"],
+    "reserve": ["reserve the air conditioner", "book the air conditioner for tomorrow", "is the air conditioner free this afternoon", "I want to use the air conditioner at two o'clock"],
+    "noise": ["the air conditioner makes noise", "there is a strange sound from the air conditioner", "the air conditioner is too loud", "the air conditioner keeps humming"],
+    "empty": ["the air conditioner is empty", "refill the air conditioner", "there is nothing left in the air conditioner", "the air conditioner has run out"]
+  }
+}

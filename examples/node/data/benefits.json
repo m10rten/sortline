@@ -1,0 +1,82 @@
+{
+  "health-insurance": {
+    "start": ["I want to apply for health insurance", "request health insurance", "how do I sign up for health insurance", "please register me for health insurance", "I would like to have health insurance"],
+    "cancel": ["cancel my health insurance", "withdraw my request for health insurance", "I no longer want health insurance", "please stop my health insurance"],
+    "change": ["change my health insurance", "I need to update my health insurance", "adjust the details of my health insurance", "there is a mistake in my health insurance that has to be corrected"],
+    "status": ["what is the status of my health insurance", "is my health insurance approved yet", "I am still waiting for an answer about my health insurance", "has my health insurance been processed"],
+    "cost": ["how much does health insurance cost", "what is the price of health insurance", "who pays for health insurance", "is health insurance free of charge"],
+    "rules": ["what are the rules for health insurance", "where is the policy on health insurance", "am I allowed to have health insurance", "who is eligible for health insurance"],
+    "deadline": ["what is the deadline for health insurance", "until when can I ask for health insurance", "by which date do I have to arrange health insurance", "is it too late for health insurance"],
+    "contact": ["who can I talk to about health insurance", "who is responsible for health insurance", "which colleague handles health insurance", "I want to speak with somebody about health insurance"]
+  },
+  "pension-plan": {
+    "start": ["I want to apply for the pension plan", "request the pension plan", "how do I sign up for the pension plan", "please register me for the pension plan", "I would like to have the pension plan"],
+    "cancel": ["cancel my pension plan", "withdraw my request for the pension plan", "I no longer want the pension plan", "please stop my pension plan"],
+    "change": ["change my pension plan", "I need to update my pension plan", "adjust the details of my pension plan", "there is a mistake in my pension plan that has to be corrected"],
+    "status": ["what is the status of my pension plan", "is my pension plan approved yet", "I am still waiting for an answer about my pension plan", "has my pension plan been processed"],
+    "cost": ["how much does the pension plan cost", "what is the price of the pension plan", "who pays for the pension plan", "is the pension plan free of charge"],
+    "rules": ["what are the rules for the pension plan", "where is the policy on the pension plan", "am I allowed to have the pension plan", "who is eligible for the pension plan"],
+    "deadline": ["what is the deadline for the pension plan", "until when can I ask for the pension plan", "by which date do I have to arrange the pension plan", "is it too late for the pension plan"],
+    "contact": ["who can I talk to about the pension plan", "who is responsible for the pension plan", "which colleague handles the pension plan", "I want to speak with somebody about the pension plan"]
+  },
+  "gym-membership": {
+    "start": ["I want to apply for the gym membership", "request the gym membership", "how do I sign up for the gym membership", "please register me for the gym membership", "I would like to have the gym membership"],
+    "cancel": ["cancel my gym membership", "withdraw my request for the gym membership", "I no longer want the gym membership", "please stop my gym membership"],
+    "change": ["change my gym membership", "I need to update my gym membership", "adjust the details of my gym membership", "there is a mistake in my gym membership that has to be corrected"],
+    "status": ["what is the status of my gym membership", "is my gym membership approved yet", "I am still waiting for an answer about my gym membership", "has my gym membership been processed"],
+    "cost": ["how much does the gym membership cost", "what is the price of the gym membership", "who pays for the gym membership", "is the gym membership free of charge"],
+    "rules": ["what are the rules for the gym membership", "where is the policy on the gym membership", "am I allowed to have the gym membership", "who is eligible for the gym membership"],
+    "deadline": ["what is the deadline for the gym membership", "until when can I ask for the gym membership", "by which date do I have to arrange the gym membership", "is it too late for the gym membership"],
+    "contact": ["who can I talk to about the gym membership", "who is responsible for the gym membership", "which colleague handles the gym membership", "I want to speak with somebody about the gym membership"]
+  },
+  "bicycle-scheme": {
+    "start": ["I want to apply for the bicycle scheme", "request the bicycle scheme", "how do I sign up for the bicycle scheme", "please register me for the bicycle scheme", "I would like to have the bicycle scheme"],
+    "cancel": ["cancel my bicycle scheme", "withdraw my request for the bicycle scheme", "I no longer want the bicycle scheme", "please stop my bicycle scheme"],
+    "change": ["change my bicycle scheme", "I need to update my bicycle scheme", "adjust the details of my bicycle scheme", "there is a mistake in my bicycle scheme that has to be corrected"],
+    "status": ["what is the status of my bicycle scheme", "is my bicycle scheme approved yet", "I am still waiting for an answer about my bicycle scheme", "has my bicycle scheme been processed"],
+    "cost": ["how much does the bicycle scheme cost", "what is the price of the bicycle scheme", "who pays for the bicycle scheme", "is the bicycle scheme free of charge"],
+    "rules": ["what are the rules for the bicycle scheme", "where is the policy on the bicycle scheme", "am I allowed to have the bicycle scheme", "who is eligible for the bicycle scheme"],
+    "deadline": ["what is the deadline for the bicycle scheme", "until when can I ask for the bicycle scheme", "by which date do I have to arrange the bicycle scheme", "is it too late for the bicycle scheme"],
+    "contact": ["who can I talk to about the bicycle scheme", "who is responsible for the bicycle scheme", "which colleague handles the bicycle scheme", "I want to speak with somebody about the bicycle scheme"]
+  },
+  "lunch-subscription": {
+    "start": ["I want to apply for the lunch subscription", "request the lunch subscription", "how do I sign up for the lunch subscription", "please register me for the lunch subscription", "I would like to have the lunch subscription"],
+    "cancel": ["cancel my lunch subscription", "withdraw my request for the lunch subscription", "I no longer want the lunch subscription", "please stop my lunch subscription"],
+    "change": ["change my lunch subscription", "I need to update my lunch subscription", "adjust the details of my lunch subscription", "there is a mistake in my lunch subscription that has to be corrected"],
+    "status": ["what is the status of my lunch subscription", "is my lunch subscription approved yet", "I am still waiting for an answer about my lunch subscription", "has my lunch subscription been processed"],
+    "cost": ["how much does the lunch subscription cost", "what is the price of the lunch subscription", "who pays for the lunch subscription", "is the lunch subscription free of charge"],
+    "rules": ["what are the rules for the lunch subscription", "where is the policy on the lunch subscription", "am I allowed to have the lunch subscription", "who is eligible for the lunch subscription"],
+    "deadline": ["what is the deadline for the lunch subscription", "until when can I ask for the lunch subscription", "by which date do I have to arrange the lunch subscription", "is it too late for the lunch subscription"],
+    "contact": ["who can I talk to about the lunch subscription", "who is responsible for the lunch subscription", "which colleague handles the lunch subscription", "I want to speak with somebody about the lunch subscription"]
+  },
+  "child-care": {
+    "start": ["I want to apply for child care", "request child care", "how do I sign up for child care", "please register me for child care", "I would like to have child care"],
+    "cancel": ["cancel my child care", "withdraw my request for child care", "I no longer want child care", "please stop my child care"],
+    "change": ["change my child care", "I need to update my child care", "adjust the details of my child care", "there is a mistake in my child care that has to be corrected"],
+    "status": ["what is the status of my child care", "is my child care approved yet", "I am still waiting for an answer about my child care", "has my child care been processed"],
+    "cost": ["how much does child care cost", "what is the price of child care", "who pays for child care", "is child care free of charge"],
+    "rules": ["what are the rules for child care", "where is the policy on child care", "am I allowed to have child care", "who is eligible for child care"],
+    "deadline": ["what is the deadline for child care", "until when can I ask for child care", "by which date do I have to arrange child care", "is it too late for child care"],
+    "contact": ["who can I talk to about child care", "who is responsible for child care", "which colleague handles child care", "I want to speak with somebody about child care"]
+  },
+  "stock-plan": {
+    "start": ["I want to apply for the stock plan", "request the stock plan", "how do I sign up for the stock plan", "please register me for the stock plan", "I would like to have the stock plan"],
+    "cancel": ["cancel my stock plan", "withdraw my request for the stock plan", "I no longer want the stock plan", "please stop my stock plan"],
+    "change": ["change my stock plan", "I need to update my stock plan", "adjust the details of my stock plan", "there is a mistake in my stock plan that has to be corrected"],
+    "status": ["what is the status of my stock plan", "is my stock plan approved yet", "I am still waiting for an answer about my stock plan", "has my stock plan been processed"],
+    "cost": ["how much does the stock plan cost", "what is the price of the stock plan", "who pays for the stock plan", "is the stock plan free of charge"],
+    "rules": ["what are the rules for the stock plan", "where is the policy on the stock plan", "am I allowed to have the stock plan", "who is eligible for the stock plan"],
+    "deadline": ["what is the deadline for the stock plan", "until when can I ask for the stock plan", "by which date do I have to arrange the stock plan", "is it too late for the stock plan"],
+    "contact": ["who can I talk to about the stock plan", "who is responsible for the stock plan", "which colleague handles the stock plan", "I want to speak with somebody about the stock plan"]
+  },
+  "public-transport-card": {
+    "start": ["I want to apply for the public transport card", "request the public transport card", "how do I sign up for the public transport card", "please register me for the public transport card", "I would like to have the public transport card"],
+    "cancel": ["cancel my public transport card", "withdraw my request for the public transport card", "I no longer want the public transport card", "please stop my public transport card"],
+    "change": ["change my public transport card", "I need to update my public transport card", "adjust the details of my public transport card", "there is a mistake in my public transport card that has to be corrected"],
+    "status": ["what is the status of my public transport card", "is my public transport card approved yet", "I am still waiting for an answer about my public transport card", "has my public transport card been processed"],
+    "cost": ["how much does the public transport card cost", "what is the price of the public transport card", "who pays for the public transport card", "is the public transport card free of charge"],
+    "rules": ["what are the rules for the public transport card", "where is the policy on the public transport card", "am I allowed to have the public transport card", "who is eligible for the public transport card"],
+    "deadline": ["what is the deadline for the public transport card", "until when can I ask for the public transport card", "by which date do I have to arrange the public transport card", "is it too late for the public transport card"],
+    "contact": ["who can I talk to about the public transport card", "who is responsible for the public transport card", "which colleague handles the public transport card", "I want to speak with somebody about the public transport card"]
+  }
+}

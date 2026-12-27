@@ -1,0 +1,82 @@
+{
+  "expense-claim": {
+    "start": ["I want to apply for the expense claim", "request the expense claim", "how do I sign up for the expense claim", "please register me for the expense claim", "I would like to have the expense claim"],
+    "cancel": ["cancel my expense claim", "withdraw my request for the expense claim", "I no longer want the expense claim", "please stop my expense claim"],
+    "change": ["change my expense claim", "I need to update my expense claim", "adjust the details of my expense claim", "there is a mistake in my expense claim that has to be corrected"],
+    "status": ["what is the status of my expense claim", "is my expense claim approved yet", "I am still waiting for an answer about my expense claim", "has my expense claim been processed"],
+    "cost": ["how much does the expense claim cost", "what is the price of the expense claim", "who pays for the expense claim", "is the expense claim free of charge"],
+    "rules": ["what are the rules for the expense claim", "where is the policy on the expense claim", "am I allowed to have the expense claim", "who is eligible for the expense claim"],
+    "deadline": ["what is the deadline for the expense claim", "until when can I ask for the expense claim", "by which date do I have to arrange the expense claim", "is it too late for the expense claim"],
+    "contact": ["who can I talk to about the expense claim", "who is responsible for the expense claim", "which colleague handles the expense claim", "I want to speak with somebody about the expense claim"]
+  },
+  "company-credit-card": {
+    "start": ["I want to apply for the company credit card", "request the company credit card", "how do I sign up for the company credit card", "please register me for the company credit card", "I would like to have the company credit card"],
+    "cancel": ["cancel my company credit card", "withdraw my request for the company credit card", "I no longer want the company credit card", "please stop my company credit card"],
+    "change": ["change my company credit card", "I need to update my company credit card", "adjust the details of my company credit card", "there is a mistake in my company credit card that has to be corrected"],
+    "status": ["what is the status of my company credit card", "is my company credit card approved yet", "I am still waiting for an answer about my company credit card", "has my company credit card been processed"],
+    "cost": ["how much does the company credit card cost", "what is the price of the company credit card", "who pays for the company credit card", "is the company credit card free of charge"],
+    "rules": ["what are the rules for the company credit card", "where is the policy on the company credit card", "am I allowed to have the company credit card", "who is eligible for the company credit card"],
+    "deadline": ["what is the deadline for the company credit card", "until when can I ask for the company credit card", "by which date do I have to arrange the company credit card", "is it too late for the company credit card"],
+    "contact": ["who can I talk to about the company credit card", "who is responsible for the company credit card", "which colleague handles the company credit card", "I want to speak with somebody about the company credit card"]
+  },
+  "salary-advance": {
+    "start": ["I want to apply for the salary advance", "request the salary advance", "how do I sign up for the salary advance", "please register me for the salary advance", "I would like to have the salary advance"],
+    "cancel": ["cancel my salary advance", "withdraw my request for the salary advance", "I no longer want the salary advance", "please stop my salary advance"],
+    "change": ["change my salary advance", "I need to update my salary advance", "adjust the details of my salary advance", "there is a mistake in my salary advance that has to be corrected"],
+    "status": ["what is the status of my salary advance", "is my salary advance approved yet", "I am still waiting for an answer about my salary advance", "has my salary advance been processed"],
+    "cost": ["how much does the salary advance cost", "what is the price of the salary advance", "who pays for the salary advance", "is the salary advance free of charge"],
+    "rules": ["what are the rules for the salary advance", "where is the policy on the salary advance", "am I allowed to have the salary advance", "who is eligible for the salary advance"],
+    "deadline": ["what is the deadline for the salary advance", "until when can I ask for the salary advance", "by which date do I have to arrange the salary advance", "is it too late for the salary advance"],
+    "contact": ["who can I talk to about the salary advance", "who is responsible for the salary advance", "which colleague handles the salary advance", "I want to speak with somebody about the salary advance"]
+  },
+  "purchase-order": {
+    "start": ["I want to apply for the purchase order", "request the purchase order", "how do I sign up for the purchase order", "please register me for the purchase order", "I would like to have the purchase order"],
+    "cancel": ["cancel my purchase order", "withdraw my request for the purchase order", "I no longer want the purchase order", "please stop my purchase order"],
+    "change": ["change my purchase order", "I need to update my purchase order", "adjust the details of my purchase order", "there is a mistake in my purchase order that has to be corrected"],
+    "status": ["what is the status of my purchase order", "is my purchase order approved yet", "I am still waiting for an answer about my purchase order", "has my purchase order been processed"],
+    "cost": ["how much does the purchase order cost", "what is the price of the purchase order", "who pays for the purchase order", "is the purchase order free of charge"],
+    "rules": ["what are the rules for the purchase order", "where is the policy on the purchase order", "am I allowed to have the purchase order", "who is eligible for the purchase order"],
+    "deadline": ["what is the deadline for the purchase order", "until when can I ask for the purchase order", "by which date do I have to arrange the purchase order", "is it too late for the purchase order"],
+    "contact": ["who can I talk to about the purchase order", "who is responsible for the purchase order", "which colleague handles the purchase order", "I want to speak with somebody about the purchase order"]
+  },
+  "supplier-invoice": {
+    "start": ["I want to apply for the supplier invoice", "request the supplier invoice", "how do I sign up for the supplier invoice", "please register me for the supplier invoice", "I would like to have the supplier invoice"],
+    "cancel": ["cancel my supplier invoice", "withdraw my request for the supplier invoice", "I no longer want the supplier invoice", "please stop my supplier invoice"],
+    "change": ["change my supplier invoice", "I need to update my supplier invoice", "adjust the details of my supplier invoice", "there is a mistake in my supplier invoice that has to be corrected"],
+    "status": ["what is the status of my supplier invoice", "is my supplier invoice approved yet", "I am still waiting for an answer about my supplier invoice", "has my supplier invoice been processed"],
+    "cost": ["how much does the supplier invoice cost", "what is the price of the supplier invoice", "who pays for the supplier invoice", "is the supplier invoice free of charge"],
+    "rules": ["what are the rules for the supplier invoice", "where is the policy on the supplier invoice", "am I allowed to have the supplier invoice", "who is eligible for the supplier invoice"],
+    "deadline": ["what is the deadline for the supplier invoice", "until when can I ask for the supplier invoice", "by which date do I have to arrange the supplier invoice", "is it too late for the supplier invoice"],
+    "contact": ["who can I talk to about the supplier invoice", "who is responsible for the supplier invoice", "which colleague handles the supplier invoice", "I want to speak with somebody about the supplier invoice"]
+  },
+  "annual-bonus": {
+    "start": ["I want to apply for the annual bonus", "request the annual bonus", "how do I sign up for the annual bonus", "please register me for the annual bonus", "I would like to have the annual bonus"],
+    "cancel": ["cancel my annual bonus", "withdraw my request for the annual bonus", "I no longer want the annual bonus", "please stop my annual bonus"],
+    "change": ["change my annual bonus", "I need to update my annual bonus", "adjust the details of my annual bonus", "there is a mistake in my annual bonus that has to be corrected"],
+    "status": ["what is the status of my annual bonus", "is my annual bonus approved yet", "I am still waiting for an answer about my annual bonus", "has my annual bonus been processed"],
+    "cost": ["how much does the annual bonus cost", "what is the price of the annual bonus", "who pays for the annual bonus", "is the annual bonus free of charge"],
+    "rules": ["what are the rules for the annual bonus", "where is the policy on the annual bonus", "am I allowed to have the annual bonus", "who is eligible for the annual bonus"],
+    "deadline": ["what is the deadline for the annual bonus", "until when can I ask for the annual bonus", "by which date do I have to arrange the annual bonus", "is it too late for the annual bonus"],
+    "contact": ["who can I talk to about the annual bonus", "who is responsible for the annual bonus", "which colleague handles the annual bonus", "I want to speak with somebody about the annual bonus"]
+  },
+  "tax-statement": {
+    "start": ["I want to apply for the tax statement", "request the tax statement", "how do I sign up for the tax statement", "please register me for the tax statement", "I would like to have the tax statement"],
+    "cancel": ["cancel my tax statement", "withdraw my request for the tax statement", "I no longer want the tax statement", "please stop my tax statement"],
+    "change": ["change my tax statement", "I need to update my tax statement", "adjust the details of my tax statement", "there is a mistake in my tax statement that has to be corrected"],
+    "status": ["what is the status of my tax statement", "is my tax statement approved yet", "I am still waiting for an answer about my tax statement", "has my tax statement been processed"],
+    "cost": ["how much does the tax statement cost", "what is the price of the tax statement", "who pays for the tax statement", "is the tax statement free of charge"],
+    "rules": ["what are the rules for the tax statement", "where is the policy on the tax statement", "am I allowed to have the tax statement", "who is eligible for the tax statement"],
+    "deadline": ["what is the deadline for the tax statement", "until when can I ask for the tax statement", "by which date do I have to arrange the tax statement", "is it too late for the tax statement"],
+    "contact": ["who can I talk to about the tax statement", "who is responsible for the tax statement", "which colleague handles the tax statement", "I want to speak with somebody about the tax statement"]
+  },
+  "team-budget": {
+    "start": ["I want to apply for the team budget", "request the team budget", "how do I sign up for the team budget", "please register me for the team budget", "I would like to have the team budget"],
+    "cancel": ["cancel my team budget", "withdraw my request for the team budget", "I no longer want the team budget", "please stop my team budget"],
+    "change": ["change my team budget", "I need to update my team budget", "adjust the details of my team budget", "there is a mistake in my team budget that has to be corrected"],
+    "status": ["what is the status of my team budget", "is my team budget approved yet", "I am still waiting for an answer about my team budget", "has my team budget been processed"],
+    "cost": ["how much does the team budget cost", "what is the price of the team budget", "who pays for the team budget", "is the team budget free of charge"],
+    "rules": ["what are the rules for the team budget", "where is the policy on the team budget", "am I allowed to have the team budget", "who is eligible for the team budget"],
+    "deadline": ["what is the deadline for the team budget", "until when can I ask for the team budget", "by which date do I have to arrange the team budget", "is it too late for the team budget"],
+    "contact": ["who can I talk to about the team budget", "who is responsible for the team budget", "which colleague handles the team budget", "I want to speak with somebody about the team budget"]
+  }
+}

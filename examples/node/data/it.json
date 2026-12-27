@@ -1,0 +1,82 @@
+{
+  "laptop": {
+    "request": ["I need a new laptop", "can I get a laptop", "please order a laptop for me", "request a laptop", "I would like to have a laptop"],
+    "broken": ["the laptop is broken", "the laptop does not work", "my laptop stopped working", "there is an error with the laptop", "the laptop has a defect"],
+    "slow": ["the laptop is slow", "the laptop takes forever", "it takes minutes before the laptop responds", "the laptop has become very slow"],
+    "access": ["I have no access to the laptop", "give me access to the laptop", "I need permission to use the laptop", "who can grant me rights for the laptop"],
+    "return": ["I want to return the laptop", "hand in my laptop", "where do I bring back the laptop", "I no longer use the laptop and want to give it back"],
+    "howto": ["how do I use the laptop", "is there a manual for the laptop", "explain how the laptop works", "I need instructions for the laptop"],
+    "move": ["move the laptop to another desk", "bring the laptop to a different location", "relocate the laptop", "I am moving and the laptop has to come along"],
+    "lost": ["I lost the laptop", "the laptop was stolen", "I cannot find the laptop anywhere", "somebody took the laptop"]
+  },
+  "monitor": {
+    "request": ["I need a new monitor", "can I get a monitor", "please order a monitor for me", "request a monitor", "I would like to have a monitor"],
+    "broken": ["the monitor is broken", "the monitor does not work", "my monitor stopped working", "there is an error with the monitor", "the monitor has a defect"],
+    "slow": ["the monitor is slow", "the monitor takes forever", "it takes minutes before the monitor responds", "the monitor has become very slow"],
+    "access": ["I have no access to the monitor", "give me access to the monitor", "I need permission to use the monitor", "who can grant me rights for the monitor"],
+    "return": ["I want to return the monitor", "hand in my monitor", "where do I bring back the monitor", "I no longer use the monitor and want to give it back"],
+    "howto": ["how do I use the monitor", "is there a manual for the monitor", "explain how the monitor works", "I need instructions for the monitor"],
+    "move": ["move the monitor to another desk", "bring the monitor to a different location", "relocate the monitor", "I am moving and the monitor has to come along"],
+    "lost": ["I lost the monitor", "the monitor was stolen", "I cannot find the monitor anywhere", "somebody took the monitor"]
+  },
+  "keyboard": {
+    "request": ["I need a new keyboard", "can I get a keyboard", "please order a keyboard for me", "request a keyboard", "I would like to have a keyboard"],
+    "broken": ["the keyboard is broken", "the keyboard does not work", "my keyboard stopped working", "there is an error with the keyboard", "the keyboard has a defect"],
+    "slow": ["the keyboard is slow", "the keyboard takes forever", "it takes minutes before the keyboard responds", "the keyboard has become very slow"],
+    "access": ["I have no access to the keyboard", "give me access to the keyboard", "I need permission to use the keyboard", "who can grant me rights for the keyboard"],
+    "return": ["I want to return the keyboard", "hand in my keyboard", "where do I bring back the keyboard", "I no longer use the keyboard and want to give it back"],
+    "howto": ["how do I use the keyboard", "is there a manual for the keyboard", "explain how the keyboard works", "I need instructions for the keyboard"],
+    "move": ["move the keyboard to another desk", "bring the keyboard to a different location", "relocate the keyboard", "I am moving and the keyboard has to come along"],
+    "lost": ["I lost the keyboard", "the keyboard was stolen", "I cannot find the keyboard anywhere", "somebody took the keyboard"]
+  },
+  "headset": {
+    "request": ["I need a new headset", "can I get a headset", "please order a headset for me", "request a headset", "I would like to have a headset"],
+    "broken": ["the headset is broken", "the headset does not work", "my headset stopped working", "there is an error with the headset", "the headset has a defect"],
+    "slow": ["the headset is slow", "the headset takes forever", "it takes minutes before the headset responds", "the headset has become very slow"],
+    "access": ["I have no access to the headset", "give me access to the headset", "I need permission to use the headset", "who can grant me rights for the headset"],
+    "return": ["I want to return the headset", "hand in my headset", "where do I bring back the headset", "I no longer use the headset and want to give it back"],
+    "howto": ["how do I use the headset", "is there a manual for the headset", "explain how the headset works", "I need instructions for the headset"],
+    "move": ["move the headset to another desk", "bring the headset to a different location", "relocate the headset", "I am moving and the headset has to come along"],
+    "lost": ["I lost the headset", "the headset was stolen", "I cannot find the headset anywhere", "somebody took the headset"]
+  },
+  "printer": {
+    "request": ["I need a new printer", "can I get a printer", "please order a printer for me", "request a printer", "I would like to have a printer"],
+    "broken": ["the printer is broken", "the printer does not work", "my printer stopped working", "there is an error with the printer", "the printer has a defect"],
+    "slow": ["the printer is slow", "the printer takes forever", "it takes minutes before the printer responds", "the printer has become very slow"],
+    "access": ["I have no access to the printer", "give me access to the printer", "I need permission to use the printer", "who can grant me rights for the printer"],
+    "return": ["I want to return the printer", "hand in my printer", "where do I bring back the printer", "I no longer use the printer and want to give it back"],
+    "howto": ["how do I use the printer", "is there a manual for the printer", "explain how the printer works", "I need instructions for the printer"],
+    "move": ["move the printer to another desk", "bring the printer to a different location", "relocate the printer", "I am moving and the printer has to come along"],
+    "lost": ["I lost the printer", "the printer was stolen", "I cannot find the printer anywhere", "somebody took the printer"]
+  },
+  "docking-station": {
+    "request": ["I need a new docking station", "can I get a docking station", "please order a docking station for me", "request a docking station", "I would like to have a docking station"],
+    "broken": ["the docking station is broken", "the docking station does not work", "my docking station stopped working", "there is an error with the docking station", "the docking station has a defect"],
+    "slow": ["the docking station is slow", "the docking station takes forever", "it takes minutes before the docking station responds", "the docking station has become very slow"],
+    "access": ["I have no access to the docking station", "give me access to the docking station", "I need permission to use the docking station", "who can grant me rights for the docking station"],
+    "return": ["I want to return the docking station", "hand in my docking station", "where do I bring back the docking station", "I no longer use the docking station and want to give it back"],
+    "howto": ["how do I use the docking station", "is there a manual for the docking station", "explain how the docking station works", "I need instructions for the docking station"],
+    "move": ["move the docking station to another desk", "bring the docking station to a different location", "relocate the docking station", "I am moving and the docking station has to come along"],
+    "lost": ["I lost the docking station", "the docking station was stolen", "I cannot find the docking station anywhere", "somebody took the docking station"]
+  },
+  "webcam": {
+    "request": ["I need a new webcam", "can I get a webcam", "please order a webcam for me", "request a webcam", "I would like to have a webcam"],
+    "broken": ["the webcam is broken", "the webcam does not work", "my webcam stopped working", "there is an error with the webcam", "the webcam has a defect"],
+    "slow": ["the webcam is slow", "the webcam takes forever", "it takes minutes before the webcam responds", "the webcam has become very slow"],
+    "access": ["I have no access to the webcam", "give me access to the webcam", "I need permission to use the webcam", "who can grant me rights for the webcam"],
+    "return": ["I want to return the webcam", "hand in my webcam", "where do I bring back the webcam", "I no longer use the webcam and want to give it back"],
+    "howto": ["how do I use the webcam", "is there a manual for the webcam", "explain how the webcam works", "I need instructions for the webcam"],
+    "move": ["move the webcam to another desk", "bring the webcam to a different location", "relocate the webcam", "I am moving and the webcam has to come along"],
+    "lost": ["I lost the webcam", "the webcam was stolen", "I cannot find the webcam anywhere", "somebody took the webcam"]
+  },
+  "smartphone": {
+    "request": ["I need a new smartphone", "can I get a smartphone", "please order a smartphone for me", "request a smartphone", "I would like to have a smartphone"],
+    "broken": ["the smartphone is broken", "the smartphone does not work", "my smartphone stopped working", "there is an error with the smartphone", "the smartphone has a defect"],
+    "slow": ["the smartphone is slow", "the smartphone takes forever", "it takes minutes before the smartphone responds", "the smartphone has become very slow"],
+    "access": ["I have no access to the smartphone", "give me access to the smartphone", "I need permission to use the smartphone", "who can grant me rights for the smartphone"],
+    "return": ["I want to return the smartphone", "hand in my smartphone", "where do I bring back the smartphone", "I no longer use the smartphone and want to give it back"],
+    "howto": ["how do I use the smartphone", "is there a manual for the smartphone", "explain how the smartphone works", "I need instructions for the smartphone"],
+    "move": ["move the smartphone to another desk", "bring the smartphone to a different location", "relocate the smartphone", "I am moving and the smartphone has to come along"],
+    "lost": ["I lost the smartphone", "the smartphone was stolen", "I cannot find the smartphone anywhere", "somebody took the smartphone"]
+  }
+}

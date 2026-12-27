@@ -1,0 +1,82 @@
+{
+  "email-client": {
+    "request": ["I need a new email client", "can I get an email client", "please order an email client for me", "request an email client", "I would like to have an email client"],
+    "broken": ["the email client is broken", "the email client does not work", "my email client stopped working", "there is an error with the email client", "the email client has a defect"],
+    "slow": ["the email client is slow", "the email client takes forever", "it takes minutes before the email client responds", "the email client has become very slow"],
+    "access": ["I have no access to the email client", "give me access to the email client", "I need permission to use the email client", "who can grant me rights for the email client"],
+    "howto": ["how do I use the email client", "is there a manual for the email client", "explain how the email client works", "I need instructions for the email client"],
+    "cancel": ["cancel the email client license", "I no longer need the email client", "remove the email client from my computer", "end the subscription for the email client"],
+    "update": ["update the email client", "when do we get the new version of the email client", "the email client is outdated", "install the latest release of the email client"],
+    "login": ["I cannot log in to the email client", "reset my password for the email client", "the email client does not accept my password", "I am locked out of the email client"]
+  },
+  "calendar-app": {
+    "request": ["I need a new calendar app", "can I get a calendar app", "please order a calendar app for me", "request a calendar app", "I would like to have a calendar app"],
+    "broken": ["the calendar app is broken", "the calendar app does not work", "my calendar app stopped working", "there is an error with the calendar app", "the calendar app has a defect"],
+    "slow": ["the calendar app is slow", "the calendar app takes forever", "it takes minutes before the calendar app responds", "the calendar app has become very slow"],
+    "access": ["I have no access to the calendar app", "give me access to the calendar app", "I need permission to use the calendar app", "who can grant me rights for the calendar app"],
+    "howto": ["how do I use the calendar app", "is there a manual for the calendar app", "explain how the calendar app works", "I need instructions for the calendar app"],
+    "cancel": ["cancel the calendar app license", "I no longer need the calendar app", "remove the calendar app from my computer", "end the subscription for the calendar app"],
+    "update": ["update the calendar app", "when do we get the new version of the calendar app", "the calendar app is outdated", "install the latest release of the calendar app"],
+    "login": ["I cannot log in to the calendar app", "reset my password for the calendar app", "the calendar app does not accept my password", "I am locked out of the calendar app"]
+  },
+  "chat-app": {
+    "request": ["I need a new chat app", "can I get a chat app", "please order a chat app for me", "request a chat app", "I would like to have a chat app"],
+    "broken": ["the chat app is broken", "the chat app does not work", "my chat app stopped working", "there is an error with the chat app", "the chat app has a defect"],
+    "slow": ["the chat app is slow", "the chat app takes forever", "it takes minutes before the chat app responds", "the chat app has become very slow"],
+    "access": ["I have no access to the chat app", "give me access to the chat app", "I need permission to use the chat app", "who can grant me rights for the chat app"],
+    "howto": ["how do I use the chat app", "is there a manual for the chat app", "explain how the chat app works", "I need instructions for the chat app"],
+    "cancel": ["cancel the chat app license", "I no longer need the chat app", "remove the chat app from my computer", "end the subscription for the chat app"],
+    "update": ["update the chat app", "when do we get the new version of the chat app", "the chat app is outdated", "install the latest release of the chat app"],
+    "login": ["I cannot log in to the chat app", "reset my password for the chat app", "the chat app does not accept my password", "I am locked out of the chat app"]
+  },
+  "video-call-tool": {
+    "request": ["I need a new video call tool", "can I get a video call tool", "please order a video call tool for me", "request a video call tool", "I would like to have a video call tool"],
+    "broken": ["the video call tool is broken", "the video call tool does not work", "my video call tool stopped working", "there is an error with the video call tool", "the video call tool has a defect"],
+    "slow": ["the video call tool is slow", "the video call tool takes forever", "it takes minutes before the video call tool responds", "the video call tool has become very slow"],
+    "access": ["I have no access to the video call tool", "give me access to the video call tool", "I need permission to use the video call tool", "who can grant me rights for the video call tool"],
+    "howto": ["how do I use the video call tool", "is there a manual for the video call tool", "explain how the video call tool works", "I need instructions for the video call tool"],
+    "cancel": ["cancel the video call tool license", "I no longer need the video call tool", "remove the video call tool from my computer", "end the subscription for the video call tool"],
+    "update": ["update the video call tool", "when do we get the new version of the video call tool", "the video call tool is outdated", "install the latest release of the video call tool"],
+    "login": ["I cannot log in to the video call tool", "reset my password for the video call tool", "the video call tool does not accept my password", "I am locked out of the video call tool"]
+  },
+  "password-manager": {
+    "request": ["I need a new password manager", "can I get a password manager", "please order a password manager for me", "request a password manager", "I would like to have a password manager"],
+    "broken": ["the password manager is broken", "the password manager does not work", "my password manager stopped working", "there is an error with the password manager", "the password manager has a defect"],
+    "slow": ["the password manager is slow", "the password manager takes forever", "it takes minutes before the password manager responds", "the password manager has become very slow"],
+    "access": ["I have no access to the password manager", "give me access to the password manager", "I need permission to use the password manager", "who can grant me rights for the password manager"],
+    "howto": ["how do I use the password manager", "is there a manual for the password manager", "explain how the password manager works", "I need instructions for the password manager"],
+    "cancel": ["cancel the password manager license", "I no longer need the password manager", "remove the password manager from my computer", "end the subscription for the password manager"],
+    "update": ["update the password manager", "when do we get the new version of the password manager", "the password manager is outdated", "install the latest release of the password manager"],
+    "login": ["I cannot log in to the password manager", "reset my password for the password manager", "the password manager does not accept my password", "I am locked out of the password manager"]
+  },
+  "spreadsheet-editor": {
+    "request": ["I need a new spreadsheet editor", "can I get a spreadsheet editor", "please order a spreadsheet editor for me", "request a spreadsheet editor", "I would like to have a spreadsheet editor"],
+    "broken": ["the spreadsheet editor is broken", "the spreadsheet editor does not work", "my spreadsheet editor stopped working", "there is an error with the spreadsheet editor", "the spreadsheet editor has a defect"],
+    "slow": ["the spreadsheet editor is slow", "the spreadsheet editor takes forever", "it takes minutes before the spreadsheet editor responds", "the spreadsheet editor has become very slow"],
+    "access": ["I have no access to the spreadsheet editor", "give me access to the spreadsheet editor", "I need permission to use the spreadsheet editor", "who can grant me rights for the spreadsheet editor"],
+    "howto": ["how do I use the spreadsheet editor", "is there a manual for the spreadsheet editor", "explain how the spreadsheet editor works", "I need instructions for the spreadsheet editor"],
+    "cancel": ["cancel the spreadsheet editor license", "I no longer need the spreadsheet editor", "remove the spreadsheet editor from my computer", "end the subscription for the spreadsheet editor"],
+    "update": ["update the spreadsheet editor", "when do we get the new version of the spreadsheet editor", "the spreadsheet editor is outdated", "install the latest release of the spreadsheet editor"],
+    "login": ["I cannot log in to the spreadsheet editor", "reset my password for the spreadsheet editor", "the spreadsheet editor does not accept my password", "I am locked out of the spreadsheet editor"]
+  },
+  "vpn": {
+    "request": ["I need a new vpn", "can I get a vpn", "please order a vpn for me", "request a vpn", "I would like to have a vpn"],
+    "broken": ["the vpn is broken", "the vpn does not work", "my vpn stopped working", "there is an error with the vpn", "the vpn has a defect"],
+    "slow": ["the vpn is slow", "the vpn takes forever", "it takes minutes before the vpn responds", "the vpn has become very slow"],
+    "access": ["I have no access to the vpn", "give me access to the vpn", "I need permission to use the vpn", "who can grant me rights for the vpn"],
+    "howto": ["how do I use the vpn", "is there a manual for the vpn", "explain how the vpn works", "I need instructions for the vpn"],
+    "cancel": ["cancel the vpn license", "I no longer need the vpn", "remove the vpn from my computer", "end the subscription for the vpn"],
+    "update": ["update the vpn", "when do we get the new version of the vpn", "the vpn is outdated", "install the latest release of the vpn"],
+    "login": ["I cannot log in to the vpn", "reset my password for the vpn", "the vpn does not accept my password", "I am locked out of the vpn"]
+  },
+  "antivirus": {
+    "request": ["I need a new antivirus", "can I get an antivirus", "please order an antivirus for me", "request an antivirus", "I would like to have an antivirus"],
+    "broken": ["the antivirus is broken", "the antivirus does not work", "my antivirus stopped working", "there is an error with the antivirus", "the antivirus has a defect"],
+    "slow": ["the antivirus is slow", "the antivirus takes forever", "it takes minutes before the antivirus responds", "the antivirus has become very slow"],
+    "access": ["I have no access to the antivirus", "give me access to the antivirus", "I need permission to use the antivirus", "who can grant me rights for the antivirus"],
+    "howto": ["how do I use the antivirus", "is there a manual for the antivirus", "explain how the antivirus works", "I need instructions for the antivirus"],
+    "cancel": ["cancel the antivirus license", "I no longer need the antivirus", "remove the antivirus from my computer", "end the subscription for the antivirus"],
+    "update": ["update the antivirus", "when do we get the new version of the antivirus", "the antivirus is outdated", "install the latest release of the antivirus"],
+    "login": ["I cannot log in to the antivirus", "reset my password for the antivirus", "the antivirus does not accept my password", "I am locked out of the antivirus"]
+  }
+}
