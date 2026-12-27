@@ -55,7 +55,12 @@ before(async () => {
   sdk = await import(pathToFileURL(installed).href);
 });
 
-after(() => rm(folder, { recursive: true, force: true }));
+after(() =>
+  rm(folder, { recursive: true, force: true }).catch((error) => {
+    // Windows does not delete an addon that this process has loaded.
+    if (process.platform !== "win32" || error.code !== "EPERM") throw error;
+  }),
+);
 
 test("a support inbox answers, escalates and asks", async () => {
   const { sortline, intent, field, and } = sdk;
