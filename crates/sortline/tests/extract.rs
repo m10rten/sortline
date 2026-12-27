@@ -169,6 +169,69 @@ fn knows_the_synonyms_of_the_user() {
 }
 
 #[test]
+fn messages_without_the_value_rule_out_what_looks_like_it() {
+    let extract = |kind, examples: &[&str], unlike: &[&str], message: &str| {
+        let config = ExtractorConfig {
+            unlike: unlike.iter().map(|text| (*text).into()).collect(),
+            ..ExtractorConfig::new(kind, examples.iter().copied())
+        };
+        let found = Extractor::new(config).unwrap().extract(message);
+        found.map(|found| found.text)
+    };
+    let city: &[&str] = &["the weather in {Paris}", "is it raining in {New York}"];
+    let score: &[&str] = &["I give it {4} out of 5", "{3} out of 5 for this book"];
+    let texas: &[&str] = &["the weather in Texas"];
+    let shops: &[&str] = &["two out of three shops were closed"];
+    let testcases = [
+        // The words around it are the same, so the text itself is ruled out.
+        (
+            ValueKind::Text,
+            city,
+            texas,
+            "is it raining in texas",
+            Some("texas"),
+            None,
+        ),
+        (
+            ValueKind::Text,
+            city,
+            texas,
+            "is it raining in Texas",
+            Some("Texas"),
+            None,
+        ),
+        (
+            ValueKind::Text,
+            city,
+            texas,
+            "is it raining in Boston",
+            Some("Boston"),
+            Some("Boston"),
+        ),
+        (
+            ValueKind::Number,
+            score,
+            shops,
+            "I give it 2 out of 5",
+            Some("2"),
+            Some("2"),
+        ),
+    ];
+    for (kind, examples, unlike, message, without, with) in testcases {
+        assert_eq!(
+            extract(kind, examples, &[], message).as_deref(),
+            without,
+            "{message}"
+        );
+        assert_eq!(
+            extract(kind, examples, unlike, message).as_deref(),
+            with,
+            "{message}"
+        );
+    }
+}
+
+#[test]
 fn rejects_unusable_examples() {
     let config =
         |examples: &[&str]| ExtractorConfig::new(ValueKind::Number, examples.iter().copied());

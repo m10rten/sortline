@@ -225,6 +225,7 @@ pub struct ExtractorConfig {
     pub number: bool,
     pub examples: Vec<String>,
     pub threshold: Option<f64>,
+    pub unlike: Option<Vec<String>>,
     pub synonyms: Option<Vec<Vec<String>>>,
 }
 
@@ -252,6 +253,7 @@ impl NativeExtractor {
         let defaults = sortline::ExtractorConfig::new(kind, config.examples);
         let extractor = Extractor::new(sortline::ExtractorConfig {
             threshold: config.threshold.unwrap_or(defaults.threshold),
+            unlike: config.unlike.unwrap_or_default(),
             synonyms: config.synonyms.unwrap_or_default(),
             ..defaults
         })

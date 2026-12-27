@@ -18,6 +18,12 @@ test("an extract gives the value, or undefined without one", () => {
   assert.deepEqual(amount.classify("hello"), { value: undefined, text: undefined, confidence: 0 });
 });
 
+test("unlike rules out another kind of value", () => {
+  const city = extract.text("the weather in {Paris}", { unlike: "the weather in Texas" });
+  assert.equal(city.classify("the weather in Boston").value, "Boston");
+  assert.equal(city.classify("the weather in Texas").value, undefined);
+});
+
 test("rejects unusable examples", () => {
   const testcases: [() => unknown, RegExp][] = [
     [() => extract.number([]), /at least one example/],
@@ -26,6 +32,7 @@ test("rejects unusable examples", () => {
     [() => extract.number("paid {a lot}"), /not a number/],
     [() => extract.text("from {a} to {b}"), /one value in braces/],
     [() => extract.text("order {A-1}", { threshold: 2 }), /between 0 and 1/],
+    [() => extract.text("order {A-1}", { unlike: untyped(1) }), /takes phrases as strings/],
   ];
   for (const [create, message] of testcases) {
     assert.throws(create, (error: Error) => {

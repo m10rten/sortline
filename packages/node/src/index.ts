@@ -136,6 +136,8 @@ export interface Question<V> {
 export interface ExtractOptions {
   /** Confidence a value needs. */
   readonly threshold?: number;
+  /** Messages without the value, such as "weather in Texas" when it is a city. */
+  readonly unlike?: Examples;
   readonly synonyms?: readonly (readonly string[])[];
 }
 
@@ -438,12 +440,13 @@ class NativeExtractor<V extends string | number> implements Extractor<V> {
     owner: string,
     number: boolean,
     examples: Examples,
-    { threshold, synonyms }: ExtractOptions = {},
+    { threshold, unlike, synonyms }: ExtractOptions = {},
   ) {
     const config = {
       number,
       examples: toPhrases(examples, owner),
       threshold,
+      unlike: unlike === undefined ? undefined : toPhrases(unlike, `${owner} unlike`),
       synonyms: synonyms?.map((group) => [...group]),
     };
     this.#native = create(() => new native.NativeExtractor(config));

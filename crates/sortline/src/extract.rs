@@ -1,6 +1,9 @@
 //! Takes a value out of a message, by the words around it.
 
-use std::{collections::HashMap, fmt};
+use std::{
+    collections::{HashMap, HashSet},
+    fmt,
+};
 
 use crate::{
     DEFAULT_THRESHOLD, Value, english,
@@ -24,6 +27,8 @@ const DISTANCE: f64 = 0.5;
 const COMMON_DISTANCE: f64 = 0.65;
 /// What is left of the score of a value that stops halfway a name, or runs on over a clue.
 const PARTIAL: f64 = 0.7;
+/// How much all messages without the value count together, next to the examples.
+const UNLIKE: f64 = 0.25;
 /// Words in a value at most, unless it is in quotes.
 const LONGEST: usize = 8;
 
@@ -44,6 +49,9 @@ pub struct ExtractorConfig {
     /// Phrases with the value in braces, such as "my order number is {A-1043}", or only the words
     /// that stand next to it, such as "order number".
     pub examples: Vec<String>,
+    /// Messages without the value, such as "weather in Texas" when it is a city. Text that would be
+    /// found in them is never the value.
+    pub unlike: Vec<String>,
     /// The confidence a value needs, from 0 to 1.
     pub threshold: f64,
     /// Extra groups of words or phrases that mean the same.
@@ -56,6 +64,7 @@ impl ExtractorConfig {
         Self {
             kind,
             examples: examples.into_iter().map(Into::into).collect(),
+            unlike: Vec::new(),
             threshold: DEFAULT_THRESHOLD,
             synonyms: Vec::new(),
         }
@@ -143,6 +152,8 @@ pub struct Extractor {
     doubt: [f64; 2],
     /// The average score of the values in the examples.
     scale: f64,
+    /// Text that is another kind of value, in lower case.
+    excluded: HashSet<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -244,12 +255,20 @@ impl Extractor {
             weights: Vec::new(),
             doubt: [0.0; 2],
             scale: 0.0,
+            excluded: HashSet::new(),
         };
         let mut samples = Vec::new();
         for example in &config.examples {
             extractor.read(example, &mut samples)?;
         }
-        extractor.fit(&samples);
+        extractor.fit(&samples, &config.unlike);
+        if config.kind == ValueKind::Text {
+            for message in &config.unlike {
+                while let Some(found) = extractor.extract(message) {
+                    extractor.excluded.insert(found.text.to_lowercase());
+                }
+            }
+        }
         Ok(extractor)
     }
 
@@ -309,7 +328,7 @@ impl Extractor {
     }
 
     /// Learns which words tell a value from the other words in the examples.
-    fn fit(&mut self, samples: &[(String, usize, usize)]) {
+    fn fit(&mut self, samples: &[(String, usize, usize)], unlike: &[String]) {
         let mut rows = Vec::new();
         let samples: Vec<_> = samples
             .iter()
@@ -337,8 +356,8 @@ impl Extractor {
                 }
             }
         }
-        for (chunks, from, to) in &samples {
-            let mut row = |from: usize, to: usize, is_value: bool| {
+        let mut row =
+            |chunks: &[Chunk<'_>], from: usize, to: usize, is_value: bool, weight: f64| {
                 let attached = self.attached(&chunks[from..to]);
                 let before = self.surroundings(Side::Before, &self.before(chunks, from));
                 let after = self.surroundings(Side::After, &self.after(chunks, to, &attached));
@@ -346,13 +365,24 @@ impl Extractor {
                 let mut row = before.features;
                 row.extend(after.features);
                 for feature in &mut row {
-                    feature.value /= length;
+                    feature.value *= weight / length;
                 }
                 rows.push((row, is_value));
             };
-            row(*from, *to, true);
+        for (chunks, from, to) in &samples {
+            row(chunks, *from, *to, true, 1.0);
             for other in (0..chunks.len()).filter(|at| !(*from..*to).contains(at)) {
-                row(other, other + 1, false);
+                row(chunks, other, other + 1, false, 1.0);
+            }
+        }
+        // Many messages without the value must not outweigh a few examples.
+        let weight = (UNLIKE * samples.len() as f64 / unlike.len().max(1) as f64)
+            .sqrt()
+            .min(1.0);
+        for message in unlike {
+            let chunks = self.chunks(message);
+            for other in 0..chunks.len() {
+                row(&chunks, other, other + 1, false, weight);
             }
         }
         let (rows, is_value): (Vec<Vec<Feature>>, Vec<bool>) = rows.into_iter().unzip();
@@ -386,6 +416,11 @@ impl Extractor {
             .collect();
         let mut best: Option<(f64, f64, Candidate)> = None;
         for candidate in candidates {
+            let (start, end) = candidate.text;
+            if !self.excluded.is_empty() && self.excluded.contains(&text[start..end].to_lowercase())
+            {
+                continue;
+            }
             let (left, before) = &before[candidate.from];
             let attached;
             let (right, after) = if candidate.attached.is_empty() {
