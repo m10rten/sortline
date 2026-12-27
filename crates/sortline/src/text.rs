@@ -203,6 +203,19 @@ impl Analyzer {
         }
     }
 
+    /// Reads a phrase word by word from now on, not as one of its synonyms.
+    pub fn forget(&mut self, phrase: &str) {
+        let words: Vec<String> = self
+            .split(phrase)
+            .1
+            .into_iter()
+            .map(|raw| raw.stem)
+            .collect();
+        if let Some(phrases) = self.synonyms.get_mut(&words[0]) {
+            phrases.retain(|(phrase, _)| *phrase != words);
+        }
+    }
+
     /// Analyses a message, without the messages it quotes.
     pub fn message(&self, text: &str) -> Text {
         let (words, raw) = self.split(&without_quotes(text));

@@ -3,7 +3,7 @@
 //! Training is ridge regression, solved with conjugate gradients. It starts from zero
 //! and runs a fixed number of steps in a fixed order, so it is deterministic.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::{
     text::{NEGATED, NUMBER, Text, Token},
@@ -37,6 +37,8 @@ pub(crate) struct Phrase {
     pub intent: usize,
     /// Whether the phrase is an example of the intent, or counts against it.
     pub example: bool,
+    /// Whether it is from the user. The engine's own phrases only count for the very same words.
+    pub given: bool,
 }
 
 /// A weighted feature of a text, and the token it starts at.
@@ -68,12 +70,13 @@ pub(crate) struct Model {
 
 impl Model {
     pub fn train(phrases: &[Phrase], intents: usize) -> Self {
+        let given = phrases.iter().filter(|phrase| phrase.given).count();
         let mut model = Self {
             words: HashMap::new(),
             pairs: HashMap::new(),
             typos: Typos::default(),
             related: HashMap::new(),
-            trust: (FEW_EXAMPLES * intents as f64 / phrases.len().max(1) as f64).min(1.0),
+            trust: (FEW_EXAMPLES * intents as f64 / given.max(1) as f64).min(1.0),
             weights: Vec::new(),
             unknown_weight: 1.0 + (intents as f64).ln(),
             linear: Vec::new(),
@@ -123,6 +126,12 @@ impl Model {
     fn learn_features(&mut self, phrases: &[Phrase], intents: usize) {
         // Per feature: how many intents have it in their examples, and the last one, so none counts twice.
         let mut usage: Vec<(u32, usize)> = Vec::new();
+        // The engine's own phrases already say it in other words, so theirs have no related words.
+        let built_in: HashSet<&str> = phrases
+            .iter()
+            .filter(|phrase| !phrase.given)
+            .flat_map(|phrase| phrase.text.tokens.iter().map(|token| &*token.term))
+            .collect();
         for phrase in phrases {
             let text = &phrase.text;
             let mut count = |id: Option<u32>| {
@@ -142,7 +151,9 @@ impl Model {
                 let id = count(known);
                 if known.is_none() {
                     self.words.insert(token.term.clone(), id);
-                    self.typos.insert(&token.term, id);
+                    if phrase.given {
+                        self.typos.insert(&token.term, id);
+                    }
                 }
                 if let Some(previous) = previous {
                     let pair = (previous, id);
@@ -161,7 +172,7 @@ impl Model {
                 if !token.negated {
                     groups.extend(&token.related);
                 }
-                if !token.common {
+                if !token.common && !built_in.contains(&*token.term) {
                     for group in groups.iter().copied() {
                         let known = self.related.entry(group).or_default();
                         if !known.contains(&id) {
@@ -327,7 +338,7 @@ impl Model {
         let mut totals = vec![(0.0, 0.0); intents];
         let mut scores = vec![0.0; intents];
         for (row, phrase) in rows.iter().zip(phrases) {
-            if phrase.example {
+            if phrase.example && phrase.given {
                 scores.fill(0.0);
                 self.add_scores(row, &mut scores);
                 totals[phrase.intent].0 += scores[phrase.intent];

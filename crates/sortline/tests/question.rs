@@ -337,6 +337,11 @@ fn clues_tell_what_the_question_is_about() {
             "It is solved\n\n> the lamp still does not work",
             None,
         ),
+        (
+            &["lamp"],
+            "I plugged in the lamp but the heater still does not work",
+            None,
+        ),
     ];
     for (clues, message, expected) in testcases {
         let question = solved(clues).unwrap();
@@ -350,6 +355,44 @@ fn clues_tell_what_the_question_is_about() {
         solved(&["?"]).unwrap_err(),
         QuestionError::EmptyClue("?".into())
     );
+}
+
+#[test]
+fn opposite_outcomes_are_known_in_other_words() {
+    let outcome: Labels<'_> = &[
+        ("yes", &["it works again", "the problem is solved"]),
+        ("no", &["it still does not work", "the problem is back"]),
+    ];
+    let info: Labels<'_> = &[
+        (
+            "yes",
+            &["which details are missing", "what do you need from me"],
+        ),
+        (
+            "no",
+            &["here is my order number", "I have attached the invoice"],
+        ),
+    ];
+    let testcases = [
+        (outcome, "the export crashes", Some("no")),
+        (outcome, "the export was restored", Some("yes")),
+        (outcome, "the export is on the second floor", None),
+        // Only one side speaks of trouble, so these are no outcomes.
+        (info, "the export crashes", None),
+        (info, "the export was restored", None),
+    ];
+    for (labels, message, expected) in testcases {
+        let config = QuestionConfig {
+            exclusive: true,
+            ..config(labels)
+        };
+        let answer = Question::new(config)
+            .unwrap()
+            .classify(message)
+            .label
+            .map(String::from);
+        assert_eq!(answer.as_deref(), expected, "{message}");
+    }
 }
 
 #[test]
@@ -368,6 +411,6 @@ fn exclusive_labels_can_contradict() {
     assert!(any.classify(both).label.is_some());
     let answer = exclusive.classify(both);
     assert_eq!((answer.label, answer.confidence), (None, 0.0), "{answer:?}");
-    assert_eq!(answer.scores, any.classify(both).scores);
+    assert!(answer.scores.iter().all(|score| score.confidence >= 0.5));
     assert_eq!(exclusive.classify("it works again").label, Some("yes"));
 }

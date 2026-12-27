@@ -47,6 +47,9 @@ fn finds_every_subject() {
             &[],
         ),
         ("The search works again, thank you", &[]),
+        // In words that no example has.
+        ("payments are being declined", &["payments"]),
+        ("the backup was restored", &[]),
         ("I did not change my address", &[]),
         ("Do you ship to Norway?", &[]),
         ("", &[]),

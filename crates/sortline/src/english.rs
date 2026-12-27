@@ -132,6 +132,89 @@ pub(crate) fn part_of_speech(word: &str) -> Kind {
     known.map_or(Kind::Name, |(kind, _)| *kind)
 }
 
+/// Failures of the past, which do not tell whether it works now.
+pub(crate) const FAILED_BEFORE: &[&str] = &["could not", "nobody could", "no one could"];
+
+/// How people say that something fails, whatever it is. No words that also have another use, such
+/// as "drop" and "gone".
+pub(crate) const FAILS: &[&str] = &[
+    "fail",
+    "error",
+    "crash",
+    "freeze",
+    "hang",
+    "stuck",
+    "broken",
+    "stopped",
+    "down",
+    "slow",
+    "lag",
+    "timeout",
+    "wrong",
+    "incorrect",
+    "missing",
+    "lost",
+    "blank",
+    "empty",
+    "corrupt",
+    "damaged",
+    "cracked",
+    "faulty",
+    "defective",
+    "malfunction",
+    "unavailable",
+    "unreachable",
+    "inaccessible",
+    "unresponsive",
+    "unusable",
+    "unreadable",
+    "denied",
+    "refused",
+    "rejected",
+    "declined",
+    "blocked",
+    "jammed",
+    "expired",
+    "disappeared",
+    "vanished",
+    "delayed",
+    "overdue",
+    "overcharged",
+    "twice",
+    "duplicate",
+    "outdated",
+    "disconnects",
+    "leaks",
+    "overheats",
+    "flickers",
+    "garbled",
+    "gibberish",
+    "bug",
+    "glitch",
+    "worse",
+];
+
+/// How people say that something works, or works again.
+pub(crate) const WORKS: &[&str] = &[
+    "works",
+    "fixed",
+    "solved",
+    "resolved",
+    "sorted",
+    "restored",
+    "recovered",
+    "running",
+    "normal",
+    "fine",
+    "perfect",
+    "perfectly",
+    "success",
+    "successful",
+    "smoothly",
+    "helped",
+    "correct",
+];
+
 /// Small words inside a name: "Anna de Vries".
 pub(crate) const NAME_PARTICLES: &[&str] = &[
     "de", "den", "der", "van", "von", "la", "le", "du", "da", "di", "of", "the",
@@ -158,6 +241,18 @@ pub(crate) const DATES: &[&str] = &[
     "october",
     "november",
     "december",
+    // Not "jan", which is a first name as well.
+    "feb",
+    "mar",
+    "apr",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "sept",
+    "oct",
+    "nov",
+    "dec",
 ];
 
 /// Words that are written with a full stop: "order no. 12".
@@ -175,6 +270,22 @@ pub(crate) const SAME_CLUES: &[(&[&str], &str)] = &[
         "currency",
     ),
     (&["nr", "num"], "number"),
+    (&["inv"], "invoice"),
+    (
+        &["need", "want", "take", "buy", "purchase", "send", "supply"],
+        "need",
+    ),
+    (
+        &[
+            "regards",
+            "sincerely",
+            "faithfully",
+            "cheers",
+            "thanks",
+            "wishes",
+        ],
+        "regards",
+    ),
 ];
 
 /// Numbers as words. "hundred" and up multiply what is in front of them.

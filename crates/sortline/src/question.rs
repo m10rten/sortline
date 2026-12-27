@@ -3,8 +3,9 @@
 use std::{collections::HashSet, fmt};
 
 use crate::{
-    Classifier, DEFAULT_THRESHOLD, Error, Intent, clash,
-    text::{Token, clauses, without_quotes},
+    Classifier, DEFAULT_THRESHOLD, Error, Intent, clash, english, outcome,
+    subject::Kind,
+    text::{Analyzer, Token, clauses, without_quotes},
 };
 
 /// The labels that a question chooses from.
@@ -180,7 +181,7 @@ impl Question {
         if !(0.0..=1.0).contains(&threshold) {
             return Err(QuestionError::InvalidThreshold);
         }
-        let (labels, intents): (Vec<String>, Vec<Intent>) = config.labels.into_iter().unzip();
+        let (labels, mut intents): (Vec<String>, Vec<Intent>) = config.labels.into_iter().unzip();
         let mut names = HashSet::new();
         for label in &labels {
             if label.is_empty() {
@@ -190,8 +191,25 @@ impl Question {
                 return Err(QuestionError::DuplicateLabel(label.clone()));
             }
         }
+        let mut analyzer = Analyzer::new(&config.synonyms);
+        if let ([yes, no], true) = (&mut intents[..], config.exclusive) {
+            outcome::extend(&analyzer, yes, no);
+            if !yes.built_in.is_empty() {
+                let own: HashSet<String> = config
+                    .synonyms
+                    .iter()
+                    .flatten()
+                    .map(|s| s.to_lowercase())
+                    .collect();
+                for phrase in english::FAILED_BEFORE {
+                    if !own.contains(*phrase) {
+                        analyzer.forget(phrase);
+                    }
+                }
+            }
+        }
         let classifier =
-            Classifier::with_synonyms(&intents, &config.synonyms).map_err(|error| match error {
+            Classifier::with_analyzer(&intents, analyzer.into()).map_err(|error| match error {
                 Error::NoExamples(index) => QuestionError::NoExamples(labels[index].clone()),
                 Error::EmptyPhrase { intent, phrase } => QuestionError::EmptyPhrase {
                     label: labels[intent].clone(),
@@ -268,7 +286,7 @@ impl Question {
     /// The label that fits the message best, if any reaches the threshold.
     ///
     /// With clues, it reads the sentences that have one. When these fit no label, it also reads the
-    /// sentence after each: "About the invoice. It is solved."
+    /// sentence after each, unless that names something else: "About the invoice. It is solved."
     #[must_use]
     pub fn classify(&self, message: &str) -> Answer<'_> {
         if self.clues.is_empty() {
@@ -289,7 +307,20 @@ impl Question {
         if answer.scores[0].confidence >= self.threshold {
             return answer;
         }
-        read(&|i| has_clue[i] || (i > 0 && has_clue[i - 1]))
+        let goes_on: Vec<bool> = clauses.iter().map(|text| !self.names_other(text)).collect();
+        read(&|i| has_clue[i] || (i > 0 && has_clue[i - 1] && goes_on[i]))
+    }
+
+    /// Whether a sentence starts with something that no label is about: "but the printer jams".
+    fn names_other(&self, text: &str) -> bool {
+        let text = self.classifier.analyzer.message(text);
+        let kind = |word: &String| english::part_of_speech(word);
+        let first = text.words.iter().take_while(|w| kind(w) == Kind::Joint);
+        let first = first.count();
+        let token = text.tokens.iter().find(|token| token.words.0 == first);
+        first > 0
+            && text.words.get(first).is_some_and(|w| kind(w) == Kind::Name)
+            && token.is_some_and(|token| !self.classifier.model.knows(token))
     }
 
     fn has_clue(&self, text: &str) -> bool {

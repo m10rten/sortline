@@ -33,6 +33,7 @@ mod condition;
 mod english;
 mod extract;
 mod model;
+mod outcome;
 mod question;
 mod router;
 mod stem;
@@ -66,6 +67,8 @@ pub const DEFAULT_THRESHOLD: f64 = 0.5;
 pub struct Intent {
     examples: Vec<String>,
     unlike: Vec<String>,
+    /// What the engine knows to express it as well.
+    built_in: &'static [&'static str],
 }
 
 impl Intent {
@@ -74,6 +77,7 @@ impl Intent {
         Self {
             examples: examples.into_iter().map(Into::into).collect(),
             unlike: Vec::new(),
+            built_in: &[],
         }
     }
 
@@ -214,6 +218,15 @@ impl Classifier {
                     text,
                     intent: index,
                     example: true,
+                    given: true,
+                });
+            }
+            for phrase in intent.built_in {
+                examples.push(Phrase {
+                    text: analyzer.message(phrase),
+                    intent: index,
+                    example: true,
+                    given: false,
                 });
             }
             for phrase in &intent.unlike {
@@ -226,6 +239,7 @@ impl Classifier {
                     text,
                     intent: index,
                     example: false,
+                    given: true,
                 });
             }
         }

@@ -3,7 +3,7 @@
 use std::{fmt, ops::Range};
 
 use crate::{
-    Classifier, DEFAULT_THRESHOLD, Error, Intent, english,
+    Classifier, DEFAULT_THRESHOLD, Error, Intent, english, outcome,
     text::{Analyzer, Token, clauses, without_quotes},
 };
 
@@ -160,13 +160,15 @@ impl Subjects {
             examples.push(NOT.to_owned());
         }
         let unlike = without_subjects(&config.unlike)?;
-        let intent = Intent::new(examples).unlike(unlike);
-        let classifier = Classifier::with_synonyms(&[intent], &config.synonyms).map_err(
-            |error| match error {
+        let mut intent = Intent::new(examples).unlike(unlike);
+        let mut opposite = Intent::default();
+        outcome::extend(&analyzer, &mut intent, &mut opposite);
+        let intent = intent.unlike(opposite.built_in.iter().copied());
+        let classifier =
+            Classifier::with_analyzer(&[intent], analyzer.into()).map_err(|error| match error {
                 Error::NoExamples(_) => SubjectsError::NoExamples,
                 Error::EmptyPhrase { phrase, .. } => SubjectsError::NoWords(phrase),
-            },
-        )?;
+            })?;
         Ok(Self {
             classifier,
             threshold: config.threshold,
@@ -305,13 +307,6 @@ impl Subjects {
             }
         }
         let count = words.len();
-        // "Invoice 2024-118" is a name, a date in front of a log line is none.
-        for i in 0..words.len() {
-            let named = i > 0 && words[i - 1].kind == Kind::Name && !words[i].apart;
-            if !named && !piece[words[i].start..words[i].end].contains(char::is_alphabetic) {
-                words[i].kind = Kind::Other;
-            }
-        }
         for (i, (token, speaks)) in text.tokens.iter().zip(speaks).enumerate() {
             // A related word can be part of the name, when what follows tells more: "the deliveries
             // have stopped".
@@ -336,6 +331,13 @@ impl Subjects {
                 if word.kind == Kind::Name && (token.common || token.negated || speaks > 0.0) {
                     word.kind = Kind::Other;
                 }
+            }
+        }
+        // "Invoice 2024-118" is a name, a date in front of a log line is none.
+        for i in 0..words.len() {
+            let named = i > 0 && words[i - 1].kind == Kind::Name && !words[i].apart;
+            if !named && !piece[words[i].start..words[i].end].contains(char::is_alphabetic) {
+                words[i].kind = Kind::Other;
             }
         }
         words

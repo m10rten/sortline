@@ -197,7 +197,7 @@ test("a help desk closes only what an email says is solved", () => {
     [
       "in one sentence",
       "Hi, the login works again but the export still does not work. Cas",
-      false,
+      undefined,
       { login: true, export: false },
     ],
     [
