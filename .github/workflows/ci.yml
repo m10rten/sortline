@@ -68,7 +68,14 @@ jobs:
       - uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
         with:
           mode: firewall-free
+          # A wrapped cargo gives the napi build output that it cannot parse on macOS.
+          shims: false
       - run: sfw pnpm install --frozen-lockfile
+      - run: sfw cargo fetch --locked
+        if: ${{ !matrix.alpine }}
+        env:
+          # Windows cannot look up revocation for the certificate of the firewall proxy.
+          CARGO_HTTP_CHECK_REVOKE: false
 
       - name: Build and test
         if: ${{ !matrix.alpine }}
