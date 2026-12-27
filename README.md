@@ -46,6 +46,7 @@ The engine is written in Rust and has no dependencies. The Node package is a nat
 
 ## Documentation
 
+- [examples/node](https://github.com/m10rten/sortline/tree/main/examples/node): a complete support desk in TypeScript
 - [SDK.md](https://github.com/m10rten/sortline/blob/main/SDK.md): the full interface, behaviour, measured accuracy and speed
 - [CONTRIBUTING.md](https://github.com/m10rten/sortline/blob/main/CONTRIBUTING.md): building, testing and releasing
 - [CHANGELOG.md](https://github.com/m10rten/sortline/blob/main/CHANGELOG.md): what changed in each version

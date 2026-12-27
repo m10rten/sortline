@@ -1,0 +1,44 @@
+# Support desk
+
+A small TypeScript app that reads support tickets, decides where each one goes, and acts on it. It uses `sortline` and Node, nothing else.
+
+| File                             | Contents                                                      |
+| -------------------------------- | ------------------------------------------------------------- |
+| [src/router.ts](src/router.ts)   | The routes: intents, rules, a subroute and a confidence limit |
+| [src/actions.ts](src/actions.ts) | What happens for each route, checked by the compiler          |
+| [src/demo.ts](src/demo.ts)       | Routes ten tickets and explains one decision                  |
+| [src/server.ts](src/server.ts)   | The same router behind an HTTP endpoint                       |
+
+## Run it
+
+You need Node 22.18 or later, which runs TypeScript without a build. Until the first release, the example uses the package in this repository, so build that first. This needs stable Rust and pnpm 12.
+
+```sh
+cd packages/node
+pnpm install
+pnpm build
+
+cd ../../examples/node
+pnpm install
+pnpm demo
+```
+
+Start the server with `pnpm start`, then send it a ticket:
+
+```sh
+curl http://127.0.0.1:3000/tickets \
+  -H "content-type: application/json" \
+  -d '{"from": "ann", "plan": "free", "amount": 20, "text": "I want a refund"}'
+```
+
+```json
+{"route":"refund-auto","confidence":1,"action":"Refunded 20 euro to ann"}
+```
+
+The actions only return a line of text. Replace them with calls to your own systems.
+
+## Try
+
+- Send a ticket in your own words. If it goes to the wrong route, add it as an example in `src/router.ts`.
+- Rename a route. `pnpm check` shows that its action no longer fits.
+- Add a second route with the intent of `cancel`. The app does not start, and says which routes clash.
