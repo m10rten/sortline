@@ -71,6 +71,33 @@ fn routes_support_messages() {
 }
 
 #[test]
+fn recognises_loosely_worded_failures() {
+    let classifier = Classifier::new(&[Intent::new([
+        "the website is down",
+        "the page does not work",
+        "I cannot log in",
+    ])])
+    .expect("valid intents");
+    let testcases = [
+        ("Website not seem working", true),
+        ("website doesn't seem to work", true),
+        ("the site does not seem to be working", true),
+        ("website is not really working today", true),
+        ("the page stopped working", true),
+        ("I am not working tomorrow", false),
+        ("I don't seem to need the website", false),
+    ];
+    for (message, expected) in testcases {
+        let confidence = classifier.classify(message)[0];
+        assert_eq!(
+            confidence >= DEFAULT_THRESHOLD,
+            expected,
+            "{message:?} -> {confidence:.2}"
+        );
+    }
+}
+
+#[test]
 fn literal_examples_are_certain() {
     let classifier = support_desk();
     let testcases = [

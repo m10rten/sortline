@@ -244,6 +244,7 @@ The engine has no subject of its own, and there is no mode to choose. The exampl
 | Short numbers   | `"GET / HTTP/1.1" 404`     | a line with status 500                 | 404 and 500 are different evidence |
 | Ids and dates   | `connection refused`       | "2026-11-02T08:20:11Z connection refused 10.0.4.17:6379" | Match: timestamps, addresses, hashes and numbers of six or more digits are ignored |
 | Inability       | `failed to connect`        | "could not connect", "nobody can connect" | Match: it is read as a failure, not a negation |
+| Hedged failure  | `the page does not work`   | "the page does not seem to be working"    | Match: words such as "seem" and "really" may stand between "not" and the verb |
 | Technical terms | `connection timed out`     | "ETIMEDOUT", "timeout"                 | Same term. Also "db", "config", "auth" and similar |
 
 For logs:
@@ -639,7 +640,7 @@ On the test splits of two public English datasets, which were not used for tunin
 
 | Dataset                | Examples per intent | Right intent on top | Routed | Right when routed | Unrelated messages stopped |
 | ---------------------- | ------------------- | ------------------- | ------ | ----------------- | -------------------------- |
-| CLINC150, 150 intents  | 10                  | 71%                 | 68%    | 84%               | 90%                        |
+| CLINC150, 150 intents  | 10                  | 71%                 | 68%    | 84%               | 91%                        |
 | CLINC150, 150 intents  | 50                  | 86%                 | 87%    | 92%               | 83%                        |
 | BANKING77, 77 intents  | 10                  | 67%                 | 67%    | 82%               | not in dataset             |
 | BANKING77, 77 intents  | 50                  | 82%                 | 86%    | 89%               | not in dataset             |

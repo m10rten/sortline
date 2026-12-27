@@ -66,6 +66,7 @@ struct Raw {
     negator: bool,
     stop: bool,
     after_answer: bool,
+    hedge: bool,
     word: usize,
 }
 
@@ -200,6 +201,7 @@ impl Analyzer {
             negator: english::NEGATORS.contains(&word),
             stop: english::NEGATION_STOPS.contains(&word),
             after_answer: english::AFTER_ANSWER.contains(&word),
+            hedge: english::HEDGES.contains(&word),
             word: index,
         }
     }
@@ -252,14 +254,38 @@ impl Analyzer {
             .get(&raw[0].stem)
             .map_or(&[][..], Vec::as_slice);
         for (phrase, canonical) in phrases {
-            let fits = raw.len() >= phrase.len()
-                && phrase.iter().zip(raw).all(|(stem, raw)| *stem == raw.stem);
-            if fits {
-                return (Some(canonical), phrase.len());
+            if let Some(len) = phrase_length(phrase, raw) {
+                return (Some(canonical), len);
             }
         }
         (None, 1)
     }
+}
+
+/// How many words `phrase` covers at the start of `raw`, if it is there.
+fn phrase_length(phrase: &[String], raw: &[Raw]) -> Option<usize> {
+    let hedges = if phrase[0] == "not" && !raw[0].stop {
+        let after = &raw[1..];
+        after
+            .iter()
+            .take_while(|raw| raw.hedge && !raw.stop)
+            .count()
+    } else {
+        0
+    };
+    let fits = |skipped: usize| {
+        let words = raw[..1].iter().chain(&raw[1 + skipped..]);
+        raw.len() >= phrase.len() + skipped
+            && phrase
+                .iter()
+                .zip(words)
+                .all(|(stem, raw)| *stem == raw.stem)
+    };
+    // Without skipping first, because a phrase can contain such a word itself.
+    [0, hedges]
+        .into_iter()
+        .find(|&skipped| fits(skipped))
+        .map(|skipped| phrase.len() + skipped)
 }
 
 /// Whether what stands between two words separates them. A lone hyphen joins, as in "e-mail".
@@ -369,6 +395,13 @@ mod tests {
             ("getUserById", "get user by id"),
             ("PayPal on my iPhone", "paypal on my iphon"),
             ("can't connect", "fail connect"),
+            ("website not seem working", "websit broken"),
+            ("not really working", "broken"),
+            ("not to be working", "broken"),
+            ("the site", "the websit"),
+            ("the page stopped working", "the page broken"),
+            ("not really, working on it", "not realli work on it"),
+            ("not seem interested", "not !seem !interest"),
             ("nobody can log in", "fail login"),
             ("no one could log in", "fail login"),
             ("no we want a refund", "no we want a refund"),

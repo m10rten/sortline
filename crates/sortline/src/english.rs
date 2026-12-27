@@ -60,6 +60,26 @@ pub(crate) const NEGATORS: &[&str] = &["not", "no", "never", "without", "neither
 /// Words that make a "no" straight before them an answer: "No I want to cancel".
 pub(crate) const AFTER_ANSWER: &[&str] = &["i", "we", "please"];
 
+/// Words that may stand inside a phrase that starts with "not": "not seem to be working".
+pub(crate) const HEDGES: &[&str] = &[
+    "seem",
+    "seems",
+    "appear",
+    "appears",
+    "to",
+    "be",
+    "been",
+    "really",
+    "actually",
+    "properly",
+    "correctly",
+    "currently",
+    "fully",
+    "quite",
+    "even",
+    "always",
+];
+
 /// Words that end the reach of a negation, besides punctuation. Question words start a clause
 /// of their own: "I don't know how to cancel" is about cancelling.
 pub(crate) const NEGATION_STOPS: &[&str] = &[
@@ -124,10 +144,17 @@ pub(crate) const SYNONYMS: &[&[&str]] = &[
     &["email", "e mail", "mail address"],
     &["password", "passcode"],
     &["login", "log in", "sign in", "log on", "signin", "logon"],
-    &["broken", "not working", "does not work", "doesnt work"],
+    &[
+        "broken",
+        "not working",
+        "does not work",
+        "doesnt work",
+        "stopped working",
+    ],
     &["repair", "fix"],
     &["delete", "erase"],
     &["photo", "picture"],
+    &["website", "site", "web site"],
     &["movie", "film"],
     &["vacation", "holiday"],
     &["car", "automobile"],
