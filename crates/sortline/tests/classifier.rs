@@ -97,6 +97,81 @@ fn recognises_loosely_worded_failures() {
     }
 }
 
+/// Three examples per intent, and messages in words that no example has.
+#[test]
+fn understands_related_words_in_any_domain() {
+    let domains = [
+        (
+            [
+                ["cancel my order", "I want to stop my purchase", "cancel it"],
+                ["where is my order", "track my package", "has it shipped"],
+                [
+                    "the product is damaged",
+                    "it arrived broken",
+                    "it came cracked",
+                ],
+            ],
+            [
+                ("scrap the order pls", Some(0)),
+                ("my mug is smashed", Some(2)),
+                ("do not cancel anything", None),
+            ],
+        ),
+        (
+            [
+                ["turn on the lights", "switch the lamp on", "lights on"],
+                ["play some music", "put on my playlist", "play a song"],
+                [
+                    "lock the front door",
+                    "is the door locked",
+                    "secure the house",
+                ],
+            ],
+            [
+                ("gimme some tunes", Some(1)),
+                ("bolt the back door pls", Some(2)),
+                ("what is the capital of France", None),
+            ],
+        ),
+        (
+            [
+                ["database connection failed", "query timed out", "deadlock"],
+                ["login failed for user", "invalid token", "unauthorized"],
+                ["no space left on device", "disk is full", "quota exceeded"],
+            ],
+            [
+                ("access denied: API key revoked", Some(1)),
+                ("not enough space on the drive", Some(2)),
+                ("worker started in 20 ms", None),
+            ],
+        ),
+    ];
+    for (intents, testcases) in domains {
+        let classifier = Classifier::new(&intents.map(Intent::new)).expect("valid intents");
+        for (message, expected) in testcases {
+            assert_eq!(
+                matches(&classifier, message),
+                Vec::from_iter(expected),
+                "{message:?} -> {:.2?}",
+                classifier.classify(message)
+            );
+        }
+    }
+}
+
+/// With many examples, a word that none of them has points to another subject.
+#[test]
+fn related_words_count_less_with_more_examples() {
+    let cancel = ["cancel my order", "cancel it", "please cancel"];
+    let few = Classifier::new(&[Intent::new(cancel), Intent::new(["track it"])]);
+    let many = Classifier::new(&[
+        Intent::new(cancel.iter().cycle().take(60).copied()),
+        Intent::new(["track it"]),
+    ]);
+    let [few, many] = [few, many].map(|c| c.expect("valid intents").classify("scrap it")[0]);
+    assert!(few > many, "{few:.2} with few, {many:.2} with many");
+}
+
 #[test]
 fn literal_examples_are_certain() {
     let classifier = support_desk();

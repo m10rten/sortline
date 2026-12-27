@@ -35,7 +35,7 @@ const { route, confidence } = router.route({
 
 ## What it does
 
-- **Classifies text** from a few examples per intent, and tolerates typos and synonyms.
+- **Classifies text** from a few examples per intent, and tolerates typos, synonyms and related words.
 - **Combines intents with rules** on your other data, such as a channel, a plan or a date.
 - **Routes in levels**: first `error`, then `error.user` or `error.system`.
 - **Finds clashes**: intents that overlap are reported when you create the router, not in production.

@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 
 use crate::{
-    text::{NEGATED, NUMBER, Text},
+    text::{NEGATED, NUMBER, Text, Token},
     typo::Typos,
 };
 
@@ -17,6 +17,11 @@ const COMMON: f64 = 0.7;
 const PAIR: f64 = 0.6;
 /// Weight of a corrected typo, relative to the word itself.
 const TYPO: f64 = 0.5;
+/// Weight of a related word, such as "scrap" where the examples say "cancel".
+const RELATED: f64 = 0.8;
+/// Up to this many examples per intent, related words count in full. With more, a word that no
+/// example has is ever more likely to mean something else, and the thesaurus fades out.
+const FEW_EXAMPLES: f64 = 5.0;
 /// Unknown words that count against a message at most. Without a limit, long texts match nothing.
 const MAX_UNKNOWN: f64 = 2.0;
 /// Regularisation: higher trusts single examples less.
@@ -47,6 +52,10 @@ pub(crate) struct Model {
     words: HashMap<String, u32>,
     pairs: HashMap<(u32, u32), u32>,
     typos: Typos,
+    /// Group of the thesaurus, to the known words in it.
+    related: HashMap<u16, Vec<u32>>,
+    /// How much related words count, from 0 to 1.
+    trust: f64,
     /// How telling each feature is: high when few intents use it.
     weights: Vec<f64>,
     /// The weight of a word that no intent uses.
@@ -63,6 +72,8 @@ impl Model {
             words: HashMap::new(),
             pairs: HashMap::new(),
             typos: Typos::default(),
+            related: HashMap::new(),
+            trust: (FEW_EXAMPLES * intents as f64 / phrases.len().max(1) as f64).min(1.0),
             weights: Vec::new(),
             unknown_weight: 1.0 + (intents as f64).ln(),
             linear: Vec::new(),
@@ -125,6 +136,7 @@ impl Model {
                 id
             };
             let mut previous = None;
+            let mut groups: Vec<u16> = Vec::new();
             for token in &text.tokens {
                 let known = self.words.get(&token.term).copied();
                 let id = count(known);
@@ -142,6 +154,21 @@ impl Model {
                     self.words.insert(literal.clone(), id);
                 }
                 previous = Some(id);
+                // A phrase of the thesaurus is known by each of its telling words.
+                if !token.covered {
+                    groups.clear();
+                }
+                if !token.negated {
+                    groups.extend(&token.related);
+                }
+                if !token.common {
+                    for group in groups.iter().copied() {
+                        let known = self.related.entry(group).or_default();
+                        if !known.contains(&id) {
+                            known.push(id);
+                        }
+                    }
+                }
             }
         }
         let intents = intents as f64;
@@ -163,6 +190,22 @@ impl Model {
         self.typos.find(term).map(|id| (id, TYPO))
     }
 
+    /// The known words that share a group of the thesaurus with the token.
+    fn related_words(&self, token: &Token) -> Vec<u32> {
+        let mut related = Vec::new();
+        for id in token
+            .related
+            .iter()
+            .filter_map(|g| self.related.get(g))
+            .flatten()
+        {
+            if !related.contains(id) {
+                related.push(*id);
+            }
+        }
+        related
+    }
+
     /// The text as a unit vector over known features. Unknown words only add length.
     pub fn features(&self, text: &Text) -> Vec<Feature> {
         let mut features: Vec<Feature> = Vec::with_capacity(text.tokens.len() * 2);
@@ -182,8 +225,34 @@ impl Model {
                     },
                 );
             }
-            let Some((id, strength)) = self.lookup(&token.term) else {
+            let known = self.lookup(&token.term);
+            // The thesaurus is for words that the examples lack. A typo is no word it knows.
+            if token.common || known.is_none_or(|(_, strength)| strength.abs() < 1.0) {
+                let related = self.related_words(token);
+                let direction = if token.negated { -1.0 } else { 1.0 };
+                let strength = RELATED * self.trust * direction;
+                for &id in &related {
+                    let value = self.weights[id as usize] * strength;
+                    push(
+                        &mut features,
+                        Feature {
+                            id,
+                            value,
+                            token: i,
+                        },
+                    );
+                }
+                if !related.is_empty() && known.is_none() {
+                    previous = None;
+                    length += self.unknown_weight.powi(2) * (1.0 - self.trust);
+                    continue;
+                }
+            }
+            let Some((id, strength)) = known else {
                 previous = None;
+                if token.covered {
+                    continue;
+                }
                 if token.term == NUMBER {
                     // A number says nothing against an intent.
                     continue;

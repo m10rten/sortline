@@ -215,14 +215,18 @@ Sortline ships with knowledge of English, so a few examples go further than thei
 | ------------ | ----------------- | ----------------------------- | ------------------------------------------- |
 | Descriptions | `user says hello` | "Hello there"                 | Match: "user says" is read as a description |
 | Synonyms     | `user says hello` | "Hi"                          | Match: common conversational synonyms are built in |
+| Related words | `cancel my order` | "scrap the order pls"        | Match: counts for less than the word itself |
 | Word forms   | `cancel my order` | "cancelling both orders"      | Match                                       |
 | Typos        | `cancel my order` | "I'd like to cancle my ordr"  | Match                                       |
 | Negation     | `I want a refund` | "I do not want a refund"      | No match: "refund" is read as negated       |
+
+Related words come from a built-in list of more than 200 groups of everyday English, such as "cancel, scrap, call off". There is nothing to train or download. Sortline uses the list only for words that your examples lack, so your examples always win. It counts in full up to five examples per intent and fades out with more, because a word that many examples lack is more likely to mean something else.
 
 Limits:
 
 - It does not infer meaning beyond its word knowledge. "This thing is useless, I'm done with you" does not match `cancel my subscription` unless an example resembles it.
 - Negation covers direct forms such as "not", "don't" and "without". It ends at punctuation, a dash or a question word, so "I don't know how to cancel" is about cancelling. A "no" straight before "I", "we" or "please" is an answer, so "No I want to cancel" is too. Sarcasm and hypotheticals are not understood.
+- A shared noun can mislead when there are few examples. "Nothing wrong with the printer anymore" can match an intent about broken printers.
 - Domain terms need examples or your own synonyms:
 
 ```ts
@@ -232,7 +236,7 @@ sortline({
 });
 ```
 
-Start with five to ten short examples per intent, in the words your users type. Add misrouted messages as new examples: more examples improve accuracy more than any setting.
+Start with five to ten short examples per intent, in the words your users type. Add misrouted messages as new examples: more examples improve accuracy more than any setting. With three examples per intent, loosely worded messages often have the right intent on top but stay below the threshold. A threshold of 0.4 routes more of them, with more mistakes. See [measured accuracy](#measured-accuracy).
 
 ### Other domains and log lines
 
@@ -628,7 +632,7 @@ Adding or changing an intent can shift the scores of the others, because they co
 ### How it classifies
 
 1. Normalise: split into words, split names from code, lower case, expand contractions, drop punctuation, timestamps, addresses and ids.
-2. Apply language knowledge: descriptions, word stems, synonyms, negation.
+2. Apply language knowledge: descriptions, word stems, synonyms, related words, negation.
 3. Turn each phrase into features: words and neighbouring word pairs. An unknown word one typo away from a known one counts as that word, at half strength. At most two unknown words count against a message, so long lines can still match.
 4. Weigh each feature by how few intents use it.
 5. Fit one linear model per intent with ridge regression. The solver starts from zero and runs a fixed number of steps, so training is deterministic.
@@ -640,14 +644,24 @@ On the test splits of two public English datasets, which were not used for tunin
 
 | Dataset                | Examples per intent | Right intent on top | Routed | Right when routed | Unrelated messages stopped |
 | ---------------------- | ------------------- | ------------------- | ------ | ----------------- | -------------------------- |
-| CLINC150, 150 intents  | 10                  | 71%                 | 68%    | 84%               | 91%                        |
+| CLINC150, 150 intents  | 10                  | 71%                 | 68%    | 84%               | 90%                        |
 | CLINC150, 150 intents  | 50                  | 86%                 | 87%    | 92%               | 83%                        |
-| BANKING77, 77 intents  | 10                  | 67%                 | 67%    | 82%               | not in dataset             |
+| BANKING77, 77 intents  | 10                  | 68%                 | 68%    | 82%               | not in dataset             |
 | BANKING77, 77 intents  | 50                  | 82%                 | 86%    | 89%               | not in dataset             |
 
 "Routed" is the share of messages with an intent that reach the threshold. The rest go to the fallback. A higher threshold trades fewer routed messages for fewer mistakes: at 0.7 and 10 examples, 92% of the routed CLINC150 messages are right, but only 42% are routed.
 
-Measured on an Apple Silicon laptop, native build: 78 ms to learn 150 intents of 10 examples, and 11 µs per message at the 99th percentile. These messages are short, mostly one sentence. For raw log lines the 99th percentile is 42 µs.
+Measured on an Apple Silicon laptop, native build: about 90 ms to learn 150 intents of 10 examples, and 13 µs per message at the 99th percentile. These messages are short, mostly one sentence. For raw log lines the 99th percentile is 56 µs. A router with a few examples is ready in about 1.3 ms.
+
+**Few examples, loose wording.** Ten small routers, such as banking, travel, smart home and application logs, with five intents of three examples each. The messages were written to break them: slang, typos and words that no example has. Tuning used another set. 250 messages have an intent and 70 are unrelated:
+
+| Threshold               | Right | Wrong | To the fallback | Unrelated messages stopped |
+| ----------------------- | ----- | ----- | --------------- | -------------------------- |
+| 0.5, no related words   | 20    | 7     | 223             | 68 of 70                   |
+| 0.5                     | 82    | 10    | 158             | 68 of 70                   |
+| 0.4                     | 107   | 19    | 124             | 63 of 70                   |
+
+The right intent is on top for 158 of the 250. The others need an example that resembles them.
 
 **Log events.** [LogHub](https://github.com/logpai/loghub) has 2,000 lines from each of 16 systems, labelled with their event type. The engine learned two lines per event and had to recognise others with different values. "Unrelated" are lines of events it was not taught. Half the systems were used for tuning:
 
@@ -656,7 +670,7 @@ Measured on an Apple Silicon laptop, native build: 78 ms to learn 150 intents of
 | Used for tuning, 8      | Message only | 100%   | 100%              | 86%                        |
 | Used for tuning, 8      | Raw line     | 98%    | 100%              | 90%                        |
 | Not used for tuning, 8  | Message only | 100%   | 99.7%             | 83%                        |
-| Not used for tuning, 8  | Raw line     | 94%    | 86%               | 75%                        |
+| Not used for tuning, 8  | Raw line     | 94%    | 87%               | 78%                        |
 
 One change, ignoring addresses and ids, was prompted by errors seen in the second half, so that half is not fully independent.
 

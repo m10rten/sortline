@@ -31,6 +31,7 @@ mod model;
 mod router;
 mod stem;
 mod text;
+mod thesaurus;
 mod typo;
 
 use std::{collections::HashMap, fmt, sync::Arc};

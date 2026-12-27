@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::{english, stem::stem};
+use crate::{english, stem::stem, thesaurus::RELATED};
 
 /// Marks a term as negated. Not a letter, so it cannot clash with a word.
 pub(crate) const NEGATED: char = '!';
@@ -25,6 +25,12 @@ pub(crate) struct Token {
     pub literal: Option<String>,
     /// Grammar or politeness: counts little.
     pub common: bool,
+    /// Groups of the thesaurus that the word is in, or a phrase that starts here.
+    pub related: Vec<u16>,
+    /// Part of a phrase in the thesaurus that started at an earlier word.
+    pub covered: bool,
+    /// Whether what `related` stands for is negated.
+    pub negated: bool,
     /// Indexes of the original words this token stands for.
     pub words: (usize, usize),
 }
@@ -56,6 +62,10 @@ pub(crate) struct Analyzer {
     contractions: HashMap<&'static str, &'static str>,
     /// First stem of a phrase, to the phrases starting with it, longest first.
     synonyms: HashMap<String, Vec<(Vec<String>, String)>>,
+    /// Term to its groups in the thesaurus.
+    related_words: HashMap<String, Vec<u16>>,
+    /// First stem of a phrase in the thesaurus, to the phrases starting with it, longest first.
+    related_phrases: HashMap<String, Vec<(Vec<String>, u16)>>,
 }
 
 /// One word before synonyms and negation.
@@ -76,6 +86,8 @@ impl Analyzer {
             common: english::COMMON.split_whitespace().collect(),
             contractions: english::CONTRACTIONS.iter().copied().collect(),
             synonyms: HashMap::new(),
+            related_words: HashMap::new(),
+            related_phrases: HashMap::new(),
         };
         // The caller's groups come first, so they win over built-in ones.
         for group in custom {
@@ -87,7 +99,41 @@ impl Analyzer {
         for phrases in analyzer.synonyms.values_mut() {
             phrases.sort_by_key(|(phrase, _)| std::cmp::Reverse(phrase.len()));
         }
+        for (group, members) in (0..).zip(RELATED) {
+            for member in members.split(", ") {
+                analyzer.add_related(group, member);
+            }
+        }
+        for phrases in analyzer.related_phrases.values_mut() {
+            phrases.sort_by_key(|(phrase, _)| std::cmp::Reverse(phrase.len()));
+        }
         analyzer
+    }
+
+    fn add_related(&mut self, group: u16, member: &str) {
+        let (_, raw) = self.split(member);
+        let (term, len) = self.canonical(&raw);
+        if len == raw.len() {
+            let term = term.unwrap_or(&raw[0].stem).to_owned();
+            let groups = self.related_words.entry(term).or_default();
+            if !groups.contains(&group) {
+                groups.push(group);
+            }
+        } else {
+            let phrase: Vec<String> = raw.into_iter().map(|raw| raw.stem).collect();
+            let phrases = self.related_phrases.entry(phrase[0].clone()).or_default();
+            phrases.push((phrase, group));
+        }
+    }
+
+    /// The groups of the longest thesaurus phrase at the start of `raw`, and how many words it covers.
+    fn related_phrase(&self, raw: &[Raw]) -> Option<(Vec<u16>, usize)> {
+        let phrases = self.related_phrases.get(&raw[0].stem)?;
+        let (first, len) = phrases
+            .iter()
+            .find_map(|(phrase, _)| Some((phrase, phrase_length(phrase, raw)?)))?;
+        let same = phrases.iter().filter(|(phrase, _)| phrase == first);
+        Some((same.map(|(_, group)| *group).collect(), len))
     }
 
     fn add_group<'a>(&mut self, group: impl Iterator<Item = &'a str>) {
@@ -208,7 +254,7 @@ impl Analyzer {
 
     fn tokens(&self, raw: &[Raw]) -> Vec<Token> {
         let mut tokens = Vec::with_capacity(raw.len());
-        let (mut reach, mut i) = (0, 0);
+        let (mut reach, mut i, mut covered) = (0, 0, 0);
         while i < raw.len() {
             let (term, len) = self.canonical(&raw[i..]);
             let matched = &raw[i..i + len];
@@ -222,7 +268,19 @@ impl Analyzer {
             let common = !replaced && raw[i].common;
             let negator = !replaced && raw[i].negator;
             let negated = reach > 0 && !common && !negator;
+            let phrase = self.related_phrase(&raw[i..]);
+            let in_phrase = phrase.is_some();
+            let phrase_negated = in_phrase && reach > 0;
+            let phrase_end = phrase.as_ref().map_or(0, |(_, len)| i + len);
+            let related = match phrase {
+                Some((groups, _)) => groups,
+                None if common || negator || number => Vec::new(),
+                None => self.related_words.get(term).cloned().unwrap_or_default(),
+            };
             tokens.push(Token {
+                related,
+                covered: i < covered,
+                negated: negated || phrase_negated,
                 term: if negated {
                     format!("{NEGATED}{term}")
                 } else {
@@ -232,7 +290,11 @@ impl Analyzer {
                 common: common || negator,
                 words: (raw[i].word, matched[len - 1].word),
             });
-            if negator {
+            covered = covered.max(phrase_end);
+            if negator && in_phrase {
+                // "not respond" is one meaning, not the negation of "respond".
+                reach = 0;
+            } else if negator {
                 let answer =
                     raw[i].stem == "no" && raw.get(i + 1).is_some_and(|next| next.after_answer);
                 reach = if answer { 0 } else { NEGATION_REACH };
