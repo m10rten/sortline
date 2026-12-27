@@ -65,6 +65,7 @@ struct Raw {
     common: bool,
     negator: bool,
     stop: bool,
+    after_answer: bool,
     word: usize,
 }
 
@@ -198,6 +199,7 @@ impl Analyzer {
             common: number || self.common.contains(word),
             negator: english::NEGATORS.contains(&word),
             stop: english::NEGATION_STOPS.contains(&word),
+            after_answer: english::AFTER_ANSWER.contains(&word),
             word: index,
         }
     }
@@ -229,7 +231,9 @@ impl Analyzer {
                 words: (raw[i].word, matched[len - 1].word),
             });
             if negator {
-                reach = NEGATION_REACH;
+                let answer =
+                    raw[i].stem == "no" && raw.get(i + 1).is_some_and(|next| next.after_answer);
+                reach = if answer { 0 } else { NEGATION_REACH };
             } else if negated {
                 reach -= 1;
             }
@@ -365,6 +369,10 @@ mod tests {
             ("getUserById", "get user by id"),
             ("PayPal on my iPhone", "paypal on my iphon"),
             ("can't connect", "fail connect"),
+            ("nobody can log in", "fail login"),
+            ("no one could log in", "fail login"),
+            ("no we want a refund", "no we want a refund"),
+            ("there is no refund", "there is no !refund"),
             ("req-9f86d081 took 31 ms", "request took 31 ms"),
             ("2026-11-02T08:20:11.002Z exit code 13", "exit code 13"),
             ("10.0.4.17:6379 refused", "refus"),

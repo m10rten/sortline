@@ -57,6 +57,9 @@ pub(crate) const ENDINGS: &[(&str, &str)] = &[
 /// Words that negate what follows.
 pub(crate) const NEGATORS: &[&str] = &["not", "no", "never", "without", "neither", "nor"];
 
+/// Words that make a "no" straight before them an answer: "No I want to cancel".
+pub(crate) const AFTER_ANSWER: &[&str] = &["i", "we", "please"];
+
 /// Words that end the reach of a negation, besides punctuation. Question words start a clause
 /// of their own: "I don't know how to cancel" is about cancelling.
 pub(crate) const NEGATION_STOPS: &[&str] = &[
@@ -138,6 +141,10 @@ pub(crate) const SYNONYMS: &[&[&str]] = &[
         "unable",
         "can not",
         "could not",
+        "nobody can",
+        "nobody could",
+        "no one can",
+        "no one could",
     ],
     &["timeout", "time out", "timed out", "etimedout"],
     &["connection refused", "econnrefused"],

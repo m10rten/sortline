@@ -222,7 +222,7 @@ Sortline ships with knowledge of English, so a few examples go further than thei
 Limits:
 
 - It does not infer meaning beyond its word knowledge. "This thing is useless, I'm done with you" does not match `cancel my subscription` unless an example resembles it.
-- Negation covers direct forms such as "not", "don't" and "without". It ends at punctuation, a dash or a question word, so "I don't know how to cancel" is about cancelling. Sarcasm and hypotheticals are not understood.
+- Negation covers direct forms such as "not", "don't" and "without". It ends at punctuation, a dash or a question word, so "I don't know how to cancel" is about cancelling. A "no" straight before "I", "we" or "please" is an answer, so "No I want to cancel" is too. Sarcasm and hypotheticals are not understood.
 - Domain terms need examples or your own synonyms:
 
 ```ts
@@ -243,7 +243,7 @@ The engine has no subject of its own, and there is no mode to choose. The exampl
 | Names from code | `null pointer exception`   | "java.lang.NullPointerException"       | Match: the name is split into words |
 | Short numbers   | `"GET / HTTP/1.1" 404`     | a line with status 500                 | 404 and 500 are different evidence |
 | Ids and dates   | `connection refused`       | "2026-11-02T08:20:11Z connection refused 10.0.4.17:6379" | Match: timestamps, addresses, hashes and numbers of six or more digits are ignored |
-| Inability       | `failed to connect`        | "could not connect"                    | Match: it is read as a failure, not a negation |
+| Inability       | `failed to connect`        | "could not connect", "nobody can connect" | Match: it is read as a failure, not a negation |
 | Technical terms | `connection timed out`     | "ETIMEDOUT", "timeout"                 | Same term. Also "db", "config", "auth" and similar |
 
 For logs:
