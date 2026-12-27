@@ -34,6 +34,26 @@ test("a yes or no question answers yes, no or unclear", () => {
   }
 });
 
+test("a message that says both yes and no is unclear", () => {
+  const answer = refund.classify("I want a refund for the lamp. For the chair a replacement is fine.");
+  assert.equal(answer.value, undefined);
+  assert.equal(answer.confidence, 0);
+  assert.ok(answer.scores.every(({ confidence }) => confidence >= 0.5));
+});
+
+test("a split gives every part its text and its own answer", () => {
+  const text = "Where is my parcel? There is also a wrong charge on my invoice.";
+  const parts = team.split({ text });
+  assert.deepEqual(
+    parts.map(({ text, value }) => [text, value]),
+    [
+      ["Where is my parcel?", "shipping"],
+      ["There is also a wrong charge on my invoice.", "billing"],
+    ],
+  );
+  for (const { text, ...answer } of parts) assert.deepEqual(answer, team.classify(text));
+});
+
 test("a classifier gives the answers of its questions", () => {
   const triage = classifier({ team, refund });
   const text = "The box arrived empty and I want my money back";
@@ -108,4 +128,5 @@ test("rejects a message without text", () => {
       assert.throws(() => question.classify(untyped(input)), TypeError);
     }
   }
+  assert.throws(() => refund.split(untyped()), TypeError);
 });

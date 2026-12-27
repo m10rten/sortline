@@ -404,7 +404,7 @@ impl Evaluation<'_, '_> {
                     |(classifier, scores)| {
                         let confidence = scores.confidence[*index];
                         let terms = if confidence > 0.0 {
-                            classifier.terms(self.text, &scores.features, *index)
+                            classifier.terms(self.text, scores, *index)
                         } else {
                             Vec::new()
                         };

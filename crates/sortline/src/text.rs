@@ -1,6 +1,10 @@
 //! Turns text into tokens: normalised, stemmed, with synonyms and negation applied.
 
-use std::collections::{HashMap, HashSet};
+use std::{
+    borrow::Cow,
+    collections::{HashMap, HashSet},
+    ops::Range,
+};
 
 use crate::{english, stem::stem, thesaurus::RELATED};
 
@@ -33,6 +37,7 @@ pub(crate) struct Token {
     pub negated: bool,
     /// Indexes of the original words this token stands for.
     pub words: (usize, usize),
+    pub ends_sentence: bool,
 }
 
 /// A text after normalisation.
@@ -46,13 +51,33 @@ pub(crate) struct Text {
 impl Text {
     /// The terms in order, with numbers as written. Two texts with equal terms mean the same to the engine.
     pub fn normalized(&self) -> String {
-        let terms: Vec<&str> = self
-            .tokens
-            .iter()
-            .map(|token| token.literal.as_ref().unwrap_or(&token.term).as_str())
-            .collect();
-        terms.join(" ")
+        normalized(&self.tokens)
     }
+
+    /// Where each sentence starts and ends in the tokens. At least one, which can be empty.
+    pub fn sentences(&self) -> Vec<Range<usize>> {
+        let mut sentences = Vec::new();
+        let mut start = 0;
+        for (i, token) in self.tokens.iter().enumerate() {
+            if token.ends_sentence {
+                sentences.push(start..i + 1);
+                start = i + 1;
+            }
+        }
+        if start < self.tokens.len() || sentences.is_empty() {
+            sentences.push(start..self.tokens.len());
+        }
+        sentences
+    }
+}
+
+/// See [`Text::normalized`].
+pub(crate) fn normalized(tokens: &[Token]) -> String {
+    let terms: Vec<&str> = tokens
+        .iter()
+        .map(|token| token.literal.as_ref().unwrap_or(&token.term).as_str())
+        .collect();
+    terms.join(" ")
 }
 
 /// Language processing with fixed English knowledge plus the caller's synonyms.
@@ -75,6 +100,7 @@ struct Raw {
     common: bool,
     negator: bool,
     stop: bool,
+    ends_sentence: bool,
     after_answer: bool,
     hedge: bool,
     word: usize,
@@ -177,9 +203,9 @@ impl Analyzer {
         }
     }
 
-    /// Analyses a message.
+    /// Analyses a message, without the messages it quotes.
     pub fn message(&self, text: &str) -> Text {
-        let (words, raw) = self.split(text);
+        let (words, raw) = self.split(&without_quotes(text));
         Text {
             words,
             tokens: self.tokens(&raw),
@@ -219,6 +245,7 @@ impl Analyzer {
             if ends_clause(&rest[end..gap]) {
                 if let Some(last) = raw.last_mut() {
                     last.stop = true;
+                    last.ends_sentence |= ends_sentence(&rest[end..gap], &rest[gap..]);
                 }
             }
             rest = &rest[gap..];
@@ -246,6 +273,7 @@ impl Analyzer {
             common: number || self.common.contains(word),
             negator: english::NEGATORS.contains(&word),
             stop: english::NEGATION_STOPS.contains(&word),
+            ends_sentence: false,
             after_answer: english::AFTER_ANSWER.contains(&word),
             hedge: english::HEDGES.contains(&word),
             word: index,
@@ -289,6 +317,7 @@ impl Analyzer {
                 literal: number.then(|| raw[i].stem.clone()),
                 common: common || negator,
                 words: (raw[i].word, matched[len - 1].word),
+                ends_sentence: matched.iter().any(|raw| raw.ends_sentence),
             });
             covered = covered.max(phrase_end);
             if negator && in_phrase {
@@ -356,6 +385,104 @@ fn ends_clause(gap: &str) -> bool {
         '.', ',', ';', ':', '!', '?', '\n', '(', ')', '[', ']', '\u{2013}', '\u{2014}',
     ];
     gap.contains(MARKS) || (gap != "-" && gap.contains('-'))
+}
+
+/// The sentences of a text as written, each cut in front of words that contrast, such as "but".
+/// Together they are the whole text.
+pub(crate) fn clauses(text: &str) -> Vec<Vec<&str>> {
+    let is_word = |c: char| c.is_alphanumeric() || matches!(c, '\'' | '\u{2019}');
+    let (mut sentences, mut clauses) = (Vec::new(), Vec::new());
+    let (mut start, mut at) = (0, 0);
+    while let Some(word) = text[at..].find(is_word).map(|i| at + i) {
+        let end = text[word..]
+            .find(|c| !is_word(c))
+            .map_or(text.len(), |i| word + i);
+        let gap = &text[at..word];
+        let ends = at > 0 && ends_sentence(gap, &text[word..]);
+        let contrasts = at > 0 && english::CONTRASTS.contains(&&*text[word..end].to_lowercase());
+        if ends || contrasts {
+            // A mark in front of the word is its own, as in a list.
+            let space = gap.rfind('\n').or_else(|| gap.rfind(char::is_whitespace));
+            let cut = at + space.unwrap_or(gap.len());
+            clauses.push(&text[start..cut]);
+            start = cut;
+        }
+        if ends {
+            sentences.push(std::mem::take(&mut clauses));
+        }
+        at = end;
+    }
+    clauses.push(&text[start..]);
+    sentences.push(clauses);
+    sentences
+}
+
+/// Whether what stands between two words ends a sentence. A line break in front of a small letter
+/// only wraps the line, unless the line starts with a mark, as in a list.
+fn ends_sentence(gap: &str, next: &str) -> bool {
+    let marked = gap
+        .find(['.', '!', '?'])
+        .is_some_and(|mark| gap[mark..].contains(char::is_whitespace));
+    let breaks = gap.matches('\n').count();
+    let wraps = gap.ends_with(char::is_whitespace) && next.starts_with(char::is_lowercase);
+    let item = gap
+        .rsplit('\n')
+        .next()
+        .is_some_and(|line| !line.trim().is_empty());
+    marked || breaks > 1 || (breaks == 1 && (item || !wraps))
+}
+
+/// Leaves out what a reply by email quotes: lines that start with `>`, and everything below the
+/// header of an earlier message. A text that has nothing else stays whole.
+pub(crate) fn without_quotes(text: &str) -> Cow<'_, str> {
+    if !text.contains('\n') {
+        return text.into();
+    }
+    let has_words = |line: &str| line.contains(char::is_alphanumeric);
+    let is_quote = |line: &str| line.trim_start().starts_with('>');
+    let lines: Vec<&str> = text.lines().collect();
+    let last_quote = lines.iter().rposition(|line| is_quote(line));
+    let mut own: Vec<&str> = Vec::with_capacity(lines.len());
+    let mut i = 0;
+    while i < lines.len() {
+        let header = quote_header(&lines[i..]);
+        if header > 0 {
+            if last_quote.is_some_and(|last| last > i) {
+                i += header;
+                continue;
+            }
+            if own.iter().any(|line| has_words(line)) {
+                break;
+            }
+        }
+        if !is_quote(lines[i]) {
+            own.push(lines[i]);
+        }
+        i += 1;
+    }
+    if own.len() == lines.len() || !own.iter().any(|line| has_words(line)) {
+        return text.into();
+    }
+    own.join("\n").into()
+}
+
+/// How many lines at the start introduce a quoted message, such as "On Monday, Ann wrote:".
+fn quote_header(lines: &[&str]) -> usize {
+    let first = lines[0].trim();
+    let next = lines.get(1).map_or("", |line| line.trim());
+    if first.starts_with("On ") {
+        if first.ends_with("wrote:") {
+            return 1;
+        }
+        if next.ends_with("wrote:") {
+            return 2;
+        }
+    }
+    let title = first.trim_matches('-').trim();
+    let original = first.starts_with("--") && title.eq_ignore_ascii_case("original message");
+    let fields = ["Sent:", "Date:", "To:"];
+    let headers = first.starts_with("From:") && fields.iter().any(|f| next.starts_with(f));
+    usize::from(original || headers)
 }
 
 fn has_digit(word: &str) -> bool {

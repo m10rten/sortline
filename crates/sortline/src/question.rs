@@ -2,7 +2,10 @@
 
 use std::{collections::HashSet, fmt};
 
-use crate::{Classifier, DEFAULT_THRESHOLD, Error, Intent, clash};
+use crate::{
+    Classifier, DEFAULT_THRESHOLD, Error, Intent, clash,
+    text::{clauses, without_quotes},
+};
 
 /// The labels that a question chooses from.
 #[derive(Clone, Debug)]
@@ -11,6 +14,9 @@ pub struct QuestionConfig {
     pub labels: Vec<(String, Intent)>,
     /// The confidence a label needs, from 0 to 1.
     pub threshold: f64,
+    /// Gives no label when more than one reaches the threshold, for labels that contradict each
+    /// other, such as "yes" and "no".
+    pub exclusive: bool,
     /// Extra groups of words or phrases that mean the same.
     pub synonyms: Vec<Vec<String>>,
 }
@@ -20,6 +26,7 @@ impl Default for QuestionConfig {
         Self {
             labels: Vec::new(),
             threshold: DEFAULT_THRESHOLD,
+            exclusive: false,
             synonyms: Vec::new(),
         }
     }
@@ -93,7 +100,8 @@ impl std::error::Error for QuestionError {}
 /// The label that fits a message, and how every label scored.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Answer<'a> {
-    /// The label with the highest score, or `None` when no label reaches the threshold.
+    /// The label with the highest score, or `None` when no label reaches the threshold, or more than one
+    /// of an exclusive question.
     pub label: Option<&'a str>,
     /// The score of the label, or 0 without one.
     pub confidence: f64,
@@ -110,6 +118,15 @@ pub struct Score<'a> {
     pub confidence: f64,
     /// The words that speak for the label, strongest first.
     pub terms: Vec<String>,
+}
+
+/// A stretch of a message about one label.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Part<'a> {
+    /// The words as written.
+    pub text: String,
+    /// What [`Question::classify`] answers for this text.
+    pub answer: Answer<'a>,
 }
 
 /// Tells which one of its labels fits a message.
@@ -137,6 +154,7 @@ pub struct Question {
     classifier: Classifier,
     labels: Vec<String>,
     threshold: f64,
+    exclusive: bool,
 }
 
 impl Question {
@@ -191,7 +209,39 @@ impl Question {
             classifier,
             labels,
             threshold,
+            exclusive: config.exclusive,
         })
+    }
+
+    /// Cuts a message where it goes on to another label, for a message about more than one thing.
+    ///
+    /// A sentence that fits no label belongs to the part before it. In front of the first label, it
+    /// is a part without one.
+    #[must_use]
+    pub fn split(&self, message: &str) -> Vec<Part<'_>> {
+        let own = without_quotes(message);
+        let label = |text: &str| self.classify(text).label;
+        let mut parts: Vec<(Option<&str>, String)> = Vec::new();
+        for clauses in clauses(&own) {
+            let mut pieces: Vec<_> = clauses.iter().map(|text| (label(text), *text)).collect();
+            let sentence = clauses.concat();
+            if pieces.iter().all(|(label, _)| label.is_none()) {
+                pieces = vec![(label(&sentence), &sentence)];
+            }
+            for (label, text) in pieces {
+                match parts.last_mut() {
+                    Some((current, part)) if label.is_none() || label == *current => {
+                        part.push_str(text);
+                    }
+                    _ => parts.push((label, text.to_owned())),
+                }
+            }
+        }
+        let parts = parts.into_iter().map(|(_, text)| Part {
+            answer: self.classify(&text),
+            text: text.trim().to_owned(),
+        });
+        parts.collect()
     }
 
     /// The label that fits the message best, if any reaches the threshold.
@@ -208,14 +258,16 @@ impl Question {
                 label,
                 confidence,
                 terms: if confidence > 0.0 {
-                    self.classifier.terms(&text, &result.features, index)
+                    self.classifier.terms(&text, &result, index)
                 } else {
                     Vec::new()
                 },
             })
             .collect();
         scores.sort_by(|a, b| b.confidence.total_cmp(&a.confidence));
-        let best = scores.first().filter(|s| s.confidence >= self.threshold);
+        let fits = |score: &&Score<'_>| score.confidence >= self.threshold;
+        let contradicts = self.exclusive && scores.get(1).filter(fits).is_some();
+        let best = scores.first().filter(fits).filter(|_| !contradicts);
         Answer {
             label: best.map(|score| score.label),
             confidence: best.map_or(0.0, |score| score.confidence),

@@ -160,6 +160,99 @@ test("a log pipeline sorts lines into kinds of errors", () => {
   }
 });
 
+test("a help desk closes only what an email says is solved", () => {
+  const { choice, noul } = sdk;
+  const topic = choice({
+    login: ["I can not log in", "the login page", "my password is not accepted"],
+    export: ["the export of my report", "export to a file", "the exported file is empty"],
+    invoice: ["a question about my invoice", "the amount on the bill", "wrong charge"],
+  });
+  const solved = noul({
+    yes: ["it works again", "the problem is solved", "thanks, that fixed it"],
+    no: ["it still does not work", "the problem is back", "that did not help"],
+  });
+  const testcases: [name: string, email: string, whole: boolean | undefined, topics: object][] = [
+    [
+      "one solved, one not",
+      `Hi Sam,
+
+      Thanks for your help. The login works again since this morning. The export still does not
+      work, the file is empty.
+
+      Regards,
+      Ann`,
+      undefined,
+      { login: true, export: false },
+    ],
+    [
+      "the other way around",
+      `Hi Sam,
+
+      The export is still not working for large projects. The login problem is solved, thank you.
+
+      Bob`,
+      undefined,
+      { export: false, login: true },
+    ],
+    [
+      "in one sentence",
+      "Hi, the login works again but the export still does not work. Cas",
+      false,
+      { login: true, export: false },
+    ],
+    [
+      "the outcome is in a later sentence",
+      `Hello,
+
+      I could not log in last week. I cleared the cache as you said and that fixed it.
+
+      Then the export of our yearly report. I tried your new version, but that did not help.
+
+      Kind regards,
+      Dee`,
+      undefined,
+      { login: true, export: false },
+    ],
+    [
+      "both solved",
+      `I can log in again, that problem is solved. The export works again too.
+
+      Eli`,
+      true,
+      { login: true, export: true },
+    ],
+    [
+      "a new subject",
+      `My password is accepted again, so that problem is solved.
+
+      I also have a question about my invoice. Why is the amount higher than last month?
+
+      Fay`,
+      true,
+      { login: true, invoice: undefined },
+    ],
+    [
+      "a reply above an earlier message",
+      `Hi, I can log in again. The problem is solved.
+
+      Gus
+
+      On Mon, 14 Dec 2026 at 09:12, Support <help@example.com> wrote:
+      > Sorry to hear that the export still does not work.`,
+      true,
+      { login: true },
+    ],
+    ["neither", "Hi,\n\nDo you have vacancies?\n\nHal", undefined, {}],
+  ];
+  for (const [name, indented, whole, topics] of testcases) {
+    const email = indented.replace(/^ +/gm, "");
+    const parts = topic.split(email).filter(({ value }) => value !== undefined);
+    const found = parts.map(({ value, text }) => [value, solved.classify(text).value]);
+    assert.deepEqual(found, Object.entries(topics), name);
+    assert.equal(solved.classify(email).value, whole, name);
+  }
+});
+
 test("a decision survives JSON, for logging or a queue", () => {
   const { sortline, intent } = sdk;
   const router = sortline({ routes: [{ name: "refund", when: intent.like("I want a refund") }] });

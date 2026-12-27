@@ -1,4 +1,9 @@
-import native, { type ConditionConfig, type FieldValue, type RouteConfig } from "../native.cjs";
+import native, {
+  type Answer as NativeAnswer,
+  type ConditionConfig,
+  type FieldValue,
+  type RouteConfig,
+} from "../native.cjs";
 
 /** "error" | "error.user" | "error.system" */
 export type RouteName<R extends Route> = R extends {
@@ -122,6 +127,8 @@ export interface QuestionOptions {
 
 export interface Question<V> {
   classify(input: string | RouteInput): Answer<V>;
+  /** Cuts a message about more than one thing where it goes on to another label. */
+  split(input: string | RouteInput): Part<V>[];
 }
 
 export type Questions = Readonly<Record<string, Question<unknown>>>;
@@ -138,6 +145,11 @@ export interface Answer<V> {
   readonly confidence: number;
   /** Every label, highest score first. */
   readonly scores: readonly Score[];
+}
+
+/** A stretch of a message, with its own answer. */
+export interface Part<V> extends Answer<V> {
+  readonly text: string;
 }
 
 export interface Score {
@@ -277,16 +289,16 @@ export function choice<const L extends string>(
   options?: QuestionOptions,
 ): Question<L | undefined> {
   // The engine knows labels as strings only. They are the ones in `labels`.
-  return new NativeQuestion("choice()", labels, options, (label) => label as L | undefined);
+  return new NativeQuestion("choice()", labels, false, options, (label) => label as L | undefined);
 }
 
-/** Asks a yes or no question. Learns from examples of both answers. */
+/** Asks a yes or no question. Learns from examples of both answers. A message that says both is unclear. */
 export function noul(
   examples: { readonly yes: Examples; readonly no: Examples },
   options?: QuestionOptions,
 ): Question<boolean | undefined> {
   const labels = { yes: examples?.yes, no: examples?.no };
-  return new NativeQuestion("noul()", labels, options, (label) =>
+  return new NativeQuestion("noul()", labels, true, options, (label) =>
     label === undefined ? undefined : label === "yes",
   );
 }
@@ -318,6 +330,7 @@ class NativeQuestion<V> implements Question<V> {
   constructor(
     owner: string,
     labels: Readonly<Record<string, Examples>>,
+    exclusive: boolean,
     { threshold, synonyms }: QuestionOptions = {},
     toValue: (label: string | undefined) => V,
   ) {
@@ -327,6 +340,7 @@ class NativeQuestion<V> implements Question<V> {
         examples: toPhrases(examples, `${owner} label ${JSON.stringify(name)}`),
       })),
       threshold,
+      exclusive,
       synonyms: synonyms?.map((group) => [...group]),
     };
     this.#native = create(() => new native.NativeQuestion(config));
@@ -334,7 +348,15 @@ class NativeQuestion<V> implements Question<V> {
   }
 
   classify(input: string | RouteInput): Answer<V> {
-    const { label, confidence, scores } = this.#native.classify(toInput(input).text);
+    return this.#answer(this.#native.classify(toInput(input).text));
+  }
+
+  split(input: string | RouteInput): Part<V>[] {
+    const parts = this.#native.split(toInput(input).text);
+    return parts.map(({ text, answer }) => ({ text, ...this.#answer(answer) }));
+  }
+
+  #answer({ label, confidence, scores }: NativeAnswer): Answer<V> {
     return { value: this.#toValue(label), confidence, scores };
   }
 }

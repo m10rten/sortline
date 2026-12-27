@@ -3,6 +3,8 @@
 use sortline::{Intent, LabelClash, Question, QuestionConfig, QuestionError};
 
 type Labels<'a> = &'a [(&'a str, &'a [&'a str])];
+/// Label and text.
+type Parts<'a> = &'a [(Option<&'a str>, &'a str)];
 
 const TEAMS: Labels<'_> = &[
     (
@@ -138,4 +140,175 @@ fn rejects_unusable_labels() {
         });
         assert_eq!(result.err(), Some(expected));
     }
+}
+
+#[test]
+fn reads_a_full_email() {
+    let solved = Question::new(config(&[
+        (
+            "yes",
+            &[
+                "it works again",
+                "the problem is solved",
+                "thanks, that fixed it",
+            ],
+        ),
+        (
+            "no",
+            &[
+                "it still does not work",
+                "the problem is back",
+                "that did not help",
+            ],
+        ),
+    ]))
+    .unwrap();
+    let testcases = [
+        (
+            "the answer is in the middle",
+            "Hello support team,\n\nSorry for the late response, I was out of the office for most \
+             of last week.\n\nI followed the steps in your message: I cleared the cache and \
+             installed the latest version. The problem is solved now, so you can close this \
+             ticket.\n\nOne of my colleagues may contact you about a different subject later this \
+             month.\n\nBest regards,\nBob Jansen\nFinance Manager",
+            Some("yes"),
+        ),
+        (
+            "the lines are wrapped",
+            "Dear Sam,\n\nI removed the app, restarted my phone and installed it again\nfrom the \
+             store. Unfortunately that did not\nhelp. I see the same white screen as before.\n\n\
+             Kind regards,\nDee",
+            Some("no"),
+        ),
+        (
+            "loose words of many sentences are no answer",
+            "Hello,\n\nWe are moving to a new office in March. Could you tell me how I change the \
+             address on our account, and whether the invoices will show the new address from that \
+             date?\n\nThank you in advance,\nQuinten",
+            None,
+        ),
+        (
+            "a quoted message is not the sender's",
+            "Great, that fixed it.\n\nEli\n\nOn Mon, 14 Dec 2026 at 09:12, Support \
+             <help@example.com>\nwrote:\n> Hi Eli,\n> Sorry to hear it still does not work.\n",
+            Some("yes"),
+        ),
+        (
+            "a reply below the quote counts",
+            "On Mon, 14 Dec 2026, Support wrote:\n> Is the problem solved?\n\nIt still doesn't work.",
+            Some("no"),
+        ),
+        (
+            "a quoted message without marks",
+            "Who can I call about our contract?\n\nZoe\n\n-----Original Message-----\n\
+             From: Support\nSent: Monday\n\nGood to hear the problem is solved.",
+            None,
+        ),
+        (
+            "a quoted message that starts with its headers",
+            "I will do that tonight.\n\nFrom: Support\nSent: Monday\nTo: Yara\n\n\
+             Sorry to hear that did not help.",
+            None,
+        ),
+        ("only a quote", "> the problem is solved", Some("yes")),
+        (
+            "two sentences that need each other",
+            "The problem? Solved!",
+            Some("yes"),
+        ),
+    ];
+    for (name, message, expected) in testcases {
+        let answer = solved.classify(message);
+        assert_eq!(answer.label, expected, "{name}: {answer:?}");
+    }
+    let (_, email, _) = testcases[0];
+    let terms = &solved.classify(email).scores[0].terms;
+    assert!(terms.contains(&"solved".to_owned()), "{terms:?}");
+}
+
+#[test]
+fn splits_a_message_about_several_labels() {
+    let topic = Question::new(config(&[
+        ("login", &["I can not log in", "the login page"]),
+        (
+            "export",
+            &["the export of my report", "the exported file is empty"],
+        ),
+    ]))
+    .unwrap();
+    let testcases: [(&str, Parts<'_>); 8] = [
+        (
+            "Hi Sam,\n\nThe login page works. I tried it twice. The export of my report fails.",
+            &[
+                (None, "Hi Sam,"),
+                (Some("login"), "The login page works. I tried it twice."),
+                (Some("export"), "The export of my report fails."),
+            ],
+        ),
+        (
+            "The login page works, but the export of my report fails.",
+            &[
+                (Some("login"), "The login page works,"),
+                (Some("export"), "but the export of my report fails."),
+            ],
+        ),
+        (
+            "- the login page: fine\n- the export of my report: empty",
+            &[
+                (Some("login"), "- the login page: fine"),
+                (Some("export"), "- the export of my report: empty"),
+            ],
+        ),
+        (
+            "The login page fails. However, I can\u{2019}t log in at home either.",
+            &[(
+                Some("login"),
+                "The login page fails. However, I can\u{2019}t log in at home either.",
+            )],
+        ),
+        (
+            "It works! Now the export of my report.",
+            &[
+                (None, "It works!"),
+                (Some("export"), "Now the export of my report."),
+            ],
+        ),
+        (
+            "The login page works.\n\nOn Monday, Support wrote:\n> And the export of my report?",
+            &[(Some("login"), "The login page works.")],
+        ),
+        ("Hello. Any vacancies?", &[(None, "Hello. Any vacancies?")]),
+        ("", &[(None, "")]),
+    ];
+    for (message, expected) in testcases {
+        let parts = topic.split(message);
+        let found: Vec<_> = parts
+            .iter()
+            .map(|part| (part.answer.label, part.text.as_str()))
+            .collect();
+        assert_eq!(found, expected, "{message:?}");
+        for part in &parts {
+            assert_eq!(part.answer, topic.classify(&part.text));
+        }
+    }
+}
+
+#[test]
+fn exclusive_labels_can_contradict() {
+    let labels: Labels<'_> = &[
+        ("yes", &["it works again", "the problem is solved"]),
+        ("no", &["it still does not work", "that did not help"]),
+    ];
+    let any = Question::new(config(labels)).unwrap();
+    let exclusive = Question::new(QuestionConfig {
+        exclusive: true,
+        ..config(labels)
+    })
+    .unwrap();
+    let both = "The login works again. The export still does not work.";
+    assert!(any.classify(both).label.is_some());
+    let answer = exclusive.classify(both);
+    assert_eq!((answer.label, answer.confidence), (None, 0.0), "{answer:?}");
+    assert_eq!(answer.scores, any.classify(both).scores);
+    assert_eq!(exclusive.classify("it works again").label, Some("yes"));
 }

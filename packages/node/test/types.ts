@@ -10,6 +10,7 @@ import {
   or,
   sortline,
   type Answer,
+  type Part,
   type Candidate,
   type Condition,
   type Decision,
@@ -105,6 +106,8 @@ expect<Equal<typeof answers.team, Answer<"billing" | "shipping" | undefined>>>()
 expect<Equal<typeof answers.isRefund, Answer<boolean | undefined>>>();
 const alone = team.classify("hi");
 expect<Equal<typeof alone, typeof answers.team>>();
+const [part] = team.split(message);
+expect<Equal<typeof part, Part<"billing" | "shipping" | undefined>>>();
 const fromFile: Record<string, string[]> = {};
 const open = choice(fromFile).classify("hi");
 expect<Equal<typeof open.value, string | undefined>>();

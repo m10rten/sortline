@@ -37,17 +37,17 @@ mod text;
 mod thesaurus;
 mod typo;
 
-use std::{collections::HashMap, fmt, sync::Arc};
+use std::{collections::HashMap, fmt, ops::Range, sync::Arc};
 
 pub use crate::{
     clash::Clash,
     condition::{Condition, Field, Input, Value, and, field, not, or},
-    question::{Answer, LabelClash, Question, QuestionConfig, QuestionError, Score},
+    question::{Answer, LabelClash, Part, Question, QuestionConfig, QuestionError, Score},
     router::{Candidate, Config, ConfigError, Decision, Evidence, Route, Router},
 };
 use crate::{
     model::{Feature, Model, Phrase},
-    text::{Analyzer, Text},
+    text::{Analyzer, Text, normalized},
 };
 
 /// The confidence from which a message is taken to express an intent, unless you choose another.
@@ -119,10 +119,18 @@ enum Known {
     Unlike(usize),
 }
 
-/// A text's confidence per intent, and the features that led to it.
+/// A text's confidence per intent, and the passage that led to it.
 pub(crate) struct Scores {
-    pub features: Vec<Feature>,
     pub confidence: Vec<f64>,
+    passages: Vec<Passage>,
+    /// Per intent: index of its best passage.
+    best: Vec<usize>,
+}
+
+/// One or more sentences in a row.
+struct Passage {
+    tokens: Range<usize>,
+    features: Vec<Feature>,
 }
 
 /// Scores messages against a fixed set of intents.
@@ -134,6 +142,9 @@ pub struct Classifier {
     analyzer: Arc<Analyzer>,
     model: Model,
     known: HashMap<String, Vec<Known>>,
+    intents: usize,
+    /// Sentences in the longest example, or 2 if that is more.
+    longest: usize,
 }
 
 impl Classifier {
@@ -218,11 +229,15 @@ impl Classifier {
             !known.iter().any(|known| matches!(known, Known::Example(_)))
         });
         examples.append(&mut unlike);
+        let longest = examples.iter().map(|phrase| phrase.text.sentences().len());
+        let longest = longest.max().map_or(2, |longest| longest.max(2));
         let model = Model::train(&examples, intents.len());
         Ok(Self {
             analyzer,
             model,
             known,
+            intents: intents.len(),
+            longest,
         })
     }
 
@@ -234,21 +249,43 @@ impl Classifier {
         self.score(&self.analyzer.message(message)).confidence
     }
 
+    /// Scores every pair of neighbouring sentences and keeps the best per intent. Taken as a whole,
+    /// a long text has loose words for any intent, and hides the sentence that has one.
     pub(crate) fn score(&self, text: &Text) -> Scores {
-        let features = self.model.features(text);
-        let mut confidence = self.model.scores(&features);
-        for value in &mut confidence {
-            *value = value.clamp(0.0, 1.0);
+        let sentences = text.sentences();
+        let mut sizes = [2, self.longest]
+            .map(|size| size.min(sentences.len()))
+            .to_vec();
+        sizes.dedup();
+        let mut scores = Scores {
+            confidence: vec![0.0; self.intents],
+            passages: Vec::new(),
+            best: vec![0; self.intents],
+        };
+        for passage in sizes.iter().flat_map(|size| sentences.windows(*size)) {
+            let tokens = passage[0].start..passage[passage.len() - 1].end;
+            let features = self.model.features(&text.tokens[tokens.clone()]);
+            let mut confidence = self.model.scores(&features);
+            self.apply_known(&normalized(&text.tokens[tokens.clone()]), &mut confidence);
+            for (intent, value) in confidence.into_iter().enumerate() {
+                if value > scores.confidence[intent] {
+                    scores.confidence[intent] = value.min(1.0);
+                    scores.best[intent] = scores.passages.len();
+                }
+            }
+            scores.passages.push(Passage { tokens, features });
         }
-        for known in self.known.get(&text.normalized()).into_iter().flatten() {
+        self.apply_known(&text.normalized(), &mut scores.confidence);
+        scores
+    }
+
+    /// A text that equals a phrase from the configuration is certain.
+    fn apply_known(&self, normalized: &str, confidence: &mut [f64]) {
+        for known in self.known.get(normalized).into_iter().flatten() {
             match *known {
                 Known::Example(intent) => confidence[intent] = 1.0,
                 Known::Unlike(intent) => confidence[intent] = 0.0,
             }
-        }
-        Scores {
-            features,
-            confidence,
         }
     }
 
@@ -263,15 +300,17 @@ impl Classifier {
     #[must_use]
     pub fn explain(&self, message: &str, intent: usize) -> Vec<String> {
         let text = self.analyzer.message(message);
-        self.terms(&text, &self.model.features(&text), intent)
+        self.terms(&text, &self.score(&text), intent)
     }
 
-    pub(crate) fn terms(&self, text: &Text, features: &[Feature], intent: usize) -> Vec<String> {
+    pub(crate) fn terms(&self, text: &Text, scores: &Scores, intent: usize) -> Vec<String> {
+        let Passage { tokens, features } = &scores.passages[scores.best[intent]];
+        let tokens = &text.tokens[tokens.clone()];
         let mut terms: Vec<(f64, String)> = self
             .model
-            .contributions(features, text.tokens.len(), intent)
+            .contributions(features, tokens.len(), intent)
             .into_iter()
-            .zip(&text.tokens)
+            .zip(tokens)
             .filter(|(value, _)| *value > 0.0)
             .map(|(value, token)| {
                 let (first, last) = token.words;

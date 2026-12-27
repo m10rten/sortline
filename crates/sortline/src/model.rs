@@ -82,7 +82,7 @@ impl Model {
         model.learn_features(phrases, intents);
         let rows: Vec<Vec<Feature>> = phrases
             .iter()
-            .map(|phrase| model.features(&phrase.text))
+            .map(|phrase| model.features(&phrase.text.tokens))
             .collect();
         model.fit(&rows, phrases, intents);
         model
@@ -206,12 +206,12 @@ impl Model {
         related
     }
 
-    /// The text as a unit vector over known features. Unknown words only add length.
-    pub fn features(&self, text: &Text) -> Vec<Feature> {
-        let mut features: Vec<Feature> = Vec::with_capacity(text.tokens.len() * 2);
+    /// The tokens as a unit vector over known features. Unknown words only add length.
+    pub fn features(&self, tokens: &[Token]) -> Vec<Feature> {
+        let mut features: Vec<Feature> = Vec::with_capacity(tokens.len() * 2);
         let mut length = 0.0;
         let mut previous: Option<(u32, bool)> = None;
-        for (i, token) in text.tokens.iter().enumerate() {
+        for (i, token) in tokens.iter().enumerate() {
             let common = if token.common { COMMON } else { 1.0 };
             // A number that examples mention, such as a status code, counts by itself too.
             if let Some(&id) = token.literal.as_ref().and_then(|l| self.words.get(l)) {

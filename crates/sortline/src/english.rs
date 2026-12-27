@@ -87,6 +87,9 @@ pub(crate) const NEGATION_STOPS: &[&str] = &[
     "why", "if", "whether",
 ];
 
+/// Words that can start a clause about something else: "the login works, but the export fails".
+pub(crate) const CONTRASTS: &[&str] = &["but", "however", "although", "though", "whereas", "while"];
+
 /// Who a description is about: "user says hello".
 pub(crate) const SUBJECTS: &[&str] = &[
     "user", "customer", "client", "someone", "person", "visitor", "caller", "sender",

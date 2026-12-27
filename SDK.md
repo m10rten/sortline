@@ -469,7 +469,7 @@ refund.confidence; // 0.72
 | Question            | Use                         | `value`                          | When nothing is clear |
 | ------------------- | --------------------------- | -------------------------------- | --------------------- |
 | `choice(labels)`    | One label out of several    | The label with the highest score | `undefined`           |
-| `noul({ yes, no })` | A yes or a no               | `true` or `false`                | `undefined`           |
+| `noul({ yes, no })` | A yes or a no               | `true` or `false`                | `undefined`, also when the message says both |
 
 `choice` and `noul` are named after the question types of [Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev), a hosted model for typed decisions. They work differently here: Jev reads an instruction and returns a probability, Sortline learns from examples and returns a match score.
 
@@ -491,6 +491,38 @@ const topic = choice(
 ```
 
 A question learns when it is created, so a mistake in it fails at startup. `classifier` only groups questions: it learns nothing itself, has no options, and gives the same answers as the questions do alone.
+
+### Emails, and messages about several things
+
+A whole email can go into `classify`. The engine scores neighbouring sentences together and keeps the best score per label, so a greeting or a signature does not hide the answer. Text quoted from an earlier message is left out.
+
+A message can solve one problem and not another. `noul` is then unclear: a message that says both yes and no gets `undefined`. To get an answer per subject, `split` the message with a `choice` and ask about each part:
+
+```ts
+const topic = choice({
+  login: ["I can not log in", "the login page"],
+  export: ["the export of my report", "the exported file is empty"],
+});
+const solved = noul({
+  yes: ["it works again", "the problem is solved"],
+  no: ["it still does not work", "that did not help"],
+});
+
+const email = "The login works again, thanks. The export still does not work.";
+
+solved.classify(email).value; // undefined
+
+for (const part of topic.split(email)) {
+  console.log(part.value, solved.classify(part.text).value);
+}
+// login true
+// export false
+```
+
+- **A part** has the `text` as written, plus the answer that `classify` gives for that text.
+- **A new part starts** at a sentence that fits another label, or inside a sentence at a word such as "but" or "however".
+- **A sentence without a label** belongs to the part before it. In front of the first label it is a part of its own, with the value `undefined`, such as a greeting. "It works again! Now about the export" does not count as a solved export.
+- **A label can come back.** An email that returns to its first subject gives two parts with that label.
 
 ### With a router
 
@@ -538,6 +570,7 @@ export interface QuestionOptions {
 
 export interface Question<V> {
   classify(input: string | RouteInput): Answer<V>;
+  split(input: string | RouteInput): Part<V>[];
 }
 
 export interface Classifier<Q extends Questions> {
@@ -552,6 +585,10 @@ export interface Answer<V> {
   readonly scores: readonly Score[];
 }
 
+export interface Part<V> extends Answer<V> {
+  readonly text: string;
+}
+
 export interface Score {
   /** For `noul`: "yes" or "no". */
   readonly label: string;
@@ -563,7 +600,7 @@ export interface Score {
 ### Not included
 
 - A scale, such as calm, annoyed, furious. The levels have an order, but scores for words do not. `choice` with those labels works, without the order.
-- A question that returns every label that applies, such as tags. Filter `scores` of a `choice` with a limit of your own. A message about several subjects scores lower on each, so a limit below the threshold can help.
+- A question that returns every label that applies, such as tags. Filter `scores` of a `choice` with a limit of your own. Subjects in sentences of their own also come out of `split`.
 - An answer that is always given. The highest score is in `scores` if you want to guess.
 
 ## Errors
@@ -734,7 +771,7 @@ Three principles decide every trade-off, in this order: stable, small, light.
 
 **Small bundle**
 
-- The addon for macOS on Apple Silicon, English knowledge included, is 832 kB, or 386 kB gzipped. Users download only the one for their platform.
+- The addon for macOS on Apple Silicon, English knowledge included, is 849 kB, or 398 kB gzipped. Users download only the one for their platform.
 - Language knowledge is plain data, separate from the logic, so another language can be added without growing the default bundle.
 
 **Light on the CPU**
@@ -773,12 +810,13 @@ Adding or changing an intent can shift the scores of the others, because they co
 
 ### How it classifies
 
-1. Normalise: split into words, split names from code, lower case, expand contractions, drop punctuation, timestamps, addresses and ids.
+1. Normalise: leave out what an email reply quotes (lines that start with `>`, and everything below the header of an earlier message), split into words, split names from code, lower case, expand contractions, drop punctuation, timestamps, addresses and ids.
 2. Apply language knowledge: descriptions, word stems, synonyms, related words, negation.
 3. Turn each phrase into features: words and neighbouring word pairs. An unknown word one typo away from a known one counts as that word, at half strength. At most two unknown words count against a message, so long lines can still match.
 4. Weigh each feature by how few intents use it.
 5. Fit one linear model per intent with ridge regression. The solver starts from zero and runs a fixed number of steps, so training is deterministic.
-6. Divide a message's score by the average score of the intent's own examples, and limit it to 0 to 1.
+6. Score every pair of neighbouring sentences, and every stretch as long as the longest example, and keep the best score per intent. A long message has loose words for any intent, so it is never scored as a whole.
+7. Divide the score by the average score of the intent's own examples, and limit it to 0 to 1.
 
 ### Measured accuracy
 
@@ -804,6 +842,8 @@ Measured on an Apple Silicon laptop, native build: about 90 ms to learn 150 inte
 | 0.4                     | 107   | 19    | 124             | 63 of 70                   |
 
 The right intent is on top for 158 of the 250. The others need an example that resembles them.
+
+**Emails.** 26 emails, of which 7 with a quoted reply, were asked whether a problem is solved (yes, no or unclear), with three examples per side. 23 answers are right, and the other 3 are unclear. Of 13 emails about several subjects, `split` with `noul` gets every subject right in 10. The other 3 miss an outcome and get none wrong. These emails were written for this project and used while building it, so expect less on other text.
 
 **Log events.** [LogHub](https://github.com/logpai/loghub) has 2,000 lines from each of 16 systems, labelled with their event type. The engine learned two lines per event and had to recognise others with different values. "Unrelated" are lines of events it was not taught. Half the systems were used for tuning:
 

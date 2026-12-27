@@ -126,6 +126,7 @@ impl NativeRouter {
 pub struct QuestionConfig {
     pub labels: Vec<LabelConfig>,
     pub threshold: Option<f64>,
+    pub exclusive: Option<bool>,
     pub synonyms: Option<Vec<Vec<String>>>,
 }
 
@@ -140,6 +141,12 @@ pub struct Answer {
     pub label: Option<String>,
     pub confidence: f64,
     pub scores: Vec<Score>,
+}
+
+#[napi(object)]
+pub struct Part {
+    pub text: String,
+    pub answer: Answer,
 }
 
 #[napi(object)]
@@ -165,6 +172,7 @@ impl NativeQuestion {
                 .map(|label| (label.name, Intent::new(label.examples)))
                 .collect(),
             threshold: config.threshold.unwrap_or(defaults.threshold),
+            exclusive: config.exclusive.unwrap_or(defaults.exclusive),
             synonyms: config.synonyms.unwrap_or_default(),
         })
         .map_err(|error| invalid(error.to_string()))?;
@@ -173,13 +181,28 @@ impl NativeQuestion {
 
     #[napi(catch_unwind)]
     pub fn classify(&self, text: String) -> Answer {
-        let answer = self.question.classify(&text);
-        Answer {
+        self.question.classify(&text).into()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn split(&self, text: String) -> Vec<Part> {
+        let parts = self.question.split(&text).into_iter();
+        parts
+            .map(|part| Part {
+                text: part.text,
+                answer: part.answer.into(),
+            })
+            .collect()
+    }
+}
+
+impl From<sortline::Answer<'_>> for Answer {
+    fn from(answer: sortline::Answer<'_>) -> Self {
+        let scores = answer.scores.into_iter();
+        Self {
             label: answer.label.map(str::to_owned),
             confidence: answer.confidence,
-            scores: answer
-                .scores
-                .into_iter()
+            scores: scores
                 .map(|score| Score {
                     label: score.label.to_owned(),
                     confidence: score.confidence,
