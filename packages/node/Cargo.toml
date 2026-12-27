@@ -1,0 +1,23 @@
+[package]
+name = "sortline-node"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Node addon of the sortline package on npm."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+napi = "3.18"
+napi-derive = "3.9"
+sortline = { path = "../../crates/sortline" }
+
+[build-dependencies]
+napi-build = "2.8"
+
+[lints.rust]
+unsafe_code = "deny"

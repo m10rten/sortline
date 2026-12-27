@@ -1,0 +1,5 @@
+- native where possible, stability first
+- test only when requested
+- semver: the npm package and the crate share one version; before 1.0.0 a breaking change is a minor, see CONTRIBUTING.md
+- never start a release, push a tag or change a version; a maintainer starts `release.yml` by hand
+- `release.yml` writes CHANGELOG.md from commit subjects; do not edit it, write subjects for users

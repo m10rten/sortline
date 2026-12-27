@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # The release publishes the artifacts of this workflow.
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+
+  node:
+    name: node (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, runner: macos-26 }
+          - { target: x86_64-apple-darwin, runner: macos-26-intel }
+          # Built against glibc 2.17, so the addon also loads on older distributions.
+          - { target: x86_64-unknown-linux-gnu, runner: ubuntu-24.04, flags: --use-napi-cross }
+          - { target: aarch64-unknown-linux-gnu, runner: ubuntu-24.04-arm, flags: --use-napi-cross }
+          - { target: x86_64-unknown-linux-musl, runner: ubuntu-24.04, alpine: true }
+          - { target: aarch64-unknown-linux-musl, runner: ubuntu-24.04-arm, alpine: true }
+          # Links the C runtime in, because not every Windows machine has it.
+          - { target: x86_64-pc-windows-msvc, runner: windows-2025, rustflags: -C target-feature=+crt-static }
+          - { target: aarch64-pc-windows-msvc, runner: windows-11-arm, rustflags: -C target-feature=+crt-static }
+    defaults:
+      run:
+        shell: bash
+        working-directory: packages/node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with:
+          mode: firewall-free
+      - run: sfw pnpm install --frozen-lockfile
+
+      - name: Build and test
+        if: ${{ !matrix.alpine }}
+        env:
+          TARGET: ${{ matrix.target }}
+          FLAGS: ${{ matrix.flags }}
+          RUSTFLAGS: ${{ matrix.rustflags }}
+        run: |
+          pnpm build:addon --target "$TARGET" ${FLAGS:+"$FLAGS"}
+          pnpm build:js
+          pnpm test
+
+      - name: Build and test on Alpine
+        if: ${{ matrix.alpine }}
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          # Without the linker variable, the build looks for a cross compiler.
+          linker="CARGO_TARGET_$(tr a-z- A-Z_ <<< "$TARGET")_LINKER=cc"
+          docker run --rm -e "$linker" -v "$GITHUB_WORKSPACE:/repo" -w /repo/packages/node rust:1-alpine \
+            sh -ec "apk add --no-cache nodejs npm && npm run build && npm test"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: addon-${{ matrix.target }}
+          path: packages/node/*.node
+          if-no-files-found: error
+
+      # The same on every platform, so one of them is enough.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ matrix.target == 'x86_64-unknown-linux-gnu' }}
+        with:
+          name: js
+          path: |
+            packages/node/dist
+            packages/node/native.cjs
+          if-no-files-found: error

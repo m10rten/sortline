@@ -1,0 +1,195 @@
+name: Release
+
+# Started by hand. Raises the version, writes the changelog, and publishes to npm and crates.io.
+# Both registries trust this file and its `release` environment, so there are no tokens to store.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to raise (semver)
+        type: choice
+        options: [patch, minor, major]
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+
+jobs:
+  prepare:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.commit.outputs.version }}
+      branch: ${{ steps.commit.outputs.branch }}
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Raise the version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          (cd packages/node && npm version "$BUMP" --no-git-tag-version)
+          version=$(jq -r .version packages/node/package.json)
+          sed -i "s/^version = .*/version = \"$version\"/" crates/sortline/Cargo.toml packages/node/Cargo.toml
+          cargo update --workspace
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Write the changelog
+        run: |
+          last=$(git describe --tags --abbrev=0 --match "v*" 2>/dev/null || true)
+          {
+            sed "/^## /,\$d" CHANGELOG.md
+            printf "## [%s] - %s\n\n" "$VERSION" "$(date -u +%F)"
+            git log --no-merges --reverse --format="- %s (%h)" ${last:+"$last..HEAD"}
+            echo
+            sed -n "/^## /,\$p" CHANGELOG.md
+          } > "$RUNNER_TEMP/changelog"
+          mv "$RUNNER_TEMP/changelog" CHANGELOG.md
+      # On a branch of its own, so a failing build leaves main as it was.
+      - name: Commit to a release branch
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: release/v${{ env.VERSION }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release v$VERSION"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$BRANCH"
+          {
+            echo "version=$VERSION"
+            echo "branch=$BRANCH"
+            echo "sha=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: prepare
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.prepare.outputs.sha }}
+
+  # Fails before anything is published if main has moved on.
+  tag:
+    needs: [prepare, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Move main to the release and tag it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          BRANCH: ${{ needs.prepare.outputs.branch }}
+        run: |
+          gh auth setup-git
+          git push --atomic origin HEAD:refs/heads/main "HEAD:refs/tags/v$VERSION" ":refs/heads/$BRANCH"
+
+  npm:
+    needs: [prepare, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with:
+          mode: firewall-free
+      - run: sfw pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: js
+          path: packages/node
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: addon-*
+          path: packages/node/artifacts
+          merge-multiple: true
+      - name: Make a package per platform
+        run: |
+          pnpm exec napi create-npm-dirs
+          pnpm exec napi artifacts
+          pnpm exec napi pre-publish --skip-optional-publish --no-gh-release
+          cp ../../README.md .
+          for package in npm/* .; do cp ../../LICENSE "$package"; done
+      - name: Publish
+        run: |
+          # The main package comes last, because it depends on the others.
+          for package in ./npm/* .; do
+            id=$(jq -r '"\(.name)@\(.version)"' "$package/package.json")
+            # Lets a failed release run again.
+            if npm view "$id" version >/dev/null 2>&1; then
+              echo "$id is already published"
+            else
+              npm publish "$package" --access public
+            fi
+          done
+
+  crate:
+    needs: [prepare, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+      - run: cargo publish -p sortline --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+  github:
+    needs: [prepare, npm, crate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - name: Create the GitHub release from the newest changelog entry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          awk '/^## / { entries++; next } entries == 1' CHANGELOG.md > "$RUNNER_TEMP/notes"
+          gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes"

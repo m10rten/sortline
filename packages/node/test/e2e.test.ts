@@ -1,0 +1,233 @@
+// What a user does: install the packed package in an empty project and use it there.
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { copyFile, link, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { promisify } from "node:util";
+import type { DispatchContext } from "sortline";
+
+const run = promisify(execFile);
+const root = fileURLToPath(new URL("..", import.meta.url));
+let folder: string;
+let app: string;
+let sdk: typeof import("sortline");
+
+// Windows can only start npm through a shell.
+const npm = (cwd: string, ...args: string[]) =>
+  run("npm", args, { cwd, shell: process.platform === "win32" });
+
+before(async () => {
+  folder = await mkdtemp(join(tmpdir(), "sortline-e2e-"));
+  app = join(folder, "app");
+  const platform = join(folder, "platform");
+  await Promise.all([mkdir(app), mkdir(platform)]);
+
+  const { version } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+  // The package for this platform holds the addon, as it will on npm.
+  const addon = (await readdir(root)).find((file) => file.endsWith(".node"));
+  assert.ok(addon, "Run `pnpm build` first.");
+  const name = basename(addon, ".node").replace(".", "-");
+  // Security checks can hold up the first load of a new binary for seconds, so link to the known
+  // one. A link cannot cross disks, a copy can.
+  const [from, to] = [join(root, addon), join(platform, addon)];
+  await link(from, to).catch(() => copyFile(from, to));
+  await writeFile(join(platform, "package.json"), JSON.stringify({ name, version, main: addon }));
+  await writeFile(join(app, "package.json"), JSON.stringify({ name: "app", private: true }));
+
+  await npm(root, "pack", "--pack-destination", folder);
+  await npm(
+    app,
+    "install",
+    "--offline",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund",
+    join(folder, `sortline-${version}.tgz`),
+    platform,
+  );
+
+  const installed = createRequire(join(app, "index.js")).resolve("sortline");
+  assert.ok(installed.includes("node_modules"), installed);
+  sdk = await import(pathToFileURL(installed).href);
+});
+
+after(() => rm(folder, { recursive: true, force: true }));
+
+test("a support inbox answers, escalates and asks", async () => {
+  const { sortline, intent, field, and } = sdk;
+  const outbox: string[] = [];
+  const send = (action: string) => async ({ input }: DispatchContext) => {
+    await new Promise(setImmediate);
+    outbox.push(`${action} ${input.from}`);
+  };
+  const refund = intent.like([
+    "I want a refund",
+    "give me my money back",
+    "return my order for a refund",
+  ]);
+  const inbox = sortline({
+    routes: [
+      {
+        name: "refund-vip",
+        when: and(refund, field("customer.plan").eq("enterprise")),
+        priority: 2,
+        handle: send("call"),
+      },
+      { name: "refund", when: refund, threshold: 0.8, priority: 1, handle: send("refund") },
+      { name: "refund-unsure", when: refund, handle: send("ask") },
+      {
+        name: "cancel",
+        when: intent.like(["cancel my order", "stop the delivery", "I no longer need the order"]),
+        handle: send("cancel"),
+      },
+      {
+        name: "tracking",
+        when: intent.like(["where is my package", "track my order", "when will it arrive"]),
+        handle: send("track"),
+      },
+    ],
+    fallback: { name: "human", handle: send("escalate") },
+  });
+  const messages = [
+    ["ann", "I want a refund", "free", "refund", "refund"],
+    ["bob", "I want a refund", "enterprise", "refund-vip", "call"],
+    ["cas", "can i get my money back please", "free", "refund-unsure", "ask"],
+    ["dee", "I'd like to cancle my ordr", "free", "cancel", "cancel"],
+    ["eli", "Where is my package?!", "free", "tracking", "track"],
+    ["fay", "I do not want a refund", "free", "human", "escalate"],
+    ["gus", "Do you have vacancies?", "enterprise", "human", "escalate"],
+  ];
+
+  const decisions = await Promise.all(
+    messages.map(([from, text, plan]) => inbox.dispatch({ from, text, customer: { plan } })),
+  );
+
+  assert.deepEqual(
+    decisions.map(({ route }) => route),
+    messages.map(([, , , route]) => route),
+  );
+  assert.deepEqual(outbox.sort(), messages.map(([from, , , , action]) => `${action} ${from}`).sort());
+});
+
+test("a log pipeline sorts lines into kinds of errors", () => {
+  const { sortline, intent, field, or } = sdk;
+  const router = sortline({
+    routes: [
+      {
+        name: "error",
+        when: or(field("level").in(["error", "fatal"]), field("status").gte(500)),
+        routes: [
+          {
+            name: "user",
+            when: intent.like(["invalid email address", "wrong password", "missing required field"]),
+          },
+          {
+            name: "system",
+            when: intent.like(["out of memory", "connection refused", "no space left on device"]),
+          },
+          {
+            name: "application",
+            when: intent.like(["null pointer exception", "failed to parse json", "division by zero"]),
+          },
+        ],
+      },
+      { name: "slow", when: field("ms").gt(1000) },
+    ],
+    fallback: { name: "ignore" },
+  });
+  const testcases = [
+    ['{"level":"error","msg":"connect ECONNREFUSED 10.0.4.17:6379"}', "error.system"],
+    ['{"level":"fatal","msg":"java.lang.OutOfMemoryError: Java heap space"}', "error.system"],
+    ['{"level":"error","msg":"wrong password for user 88213"}', "error.user"],
+    ['{"level":"ERROR","msg":"java.lang.NullPointerException at Cart.java:41"}', "error.application"],
+    ['{"level":"info","status":503,"msg":"GET /api/orders"}', "error"],
+    ['{"level":"info","status":200,"ms":2400,"msg":"GET /api/orders"}', "slow"],
+    ['{"level":"info","status":200,"ms":12,"msg":"wrong password hint shown"}', "ignore"],
+    ['{"level":null,"msg":""}', "ignore"],
+  ];
+  for (const [line, expected] of testcases) {
+    const { msg, ...fields } = JSON.parse(line);
+    assert.equal(router.route({ ...fields, text: msg }).route, expected, line);
+  }
+});
+
+test("a decision survives JSON, for logging or a queue", () => {
+  const { sortline, intent } = sdk;
+  const router = sortline({ routes: [{ name: "refund", when: intent.like("I want a refund") }] });
+  for (const text of ["a refund please", "nice weather", "", "退款 🙏 \ud800"]) {
+    const decision = router.route(text);
+    assert.deepEqual(JSON.parse(JSON.stringify(decision)), decision);
+  }
+});
+
+test("works in every way an app can start it", async () => {
+  const routes = `[{ name: "refund", when: intent.like("I want a refund") }]`;
+  const use = `console.log(sortline({ routes: ${routes} }).route("I want a refund").route);`;
+  const testcases = [
+    ["module.mjs", `import { sortline, intent } from "sortline"; ${use}`],
+    ["common.cjs", `const { sortline, intent } = require("sortline"); ${use}`],
+    [
+      "workers.mjs",
+      `import { Worker, isMainThread } from "node:worker_threads";
+      import { sortline, intent } from "sortline";
+      if (isMainThread) {
+        const exits = [1, 2, 3].map(() => new Promise((resolve, reject) =>
+          new Worker(new URL(import.meta.url)).on("exit", resolve).on("error", reject)));
+        if ((await Promise.all(exits)).some((code) => code !== 0)) process.exit(1);
+      }
+      if (isMainThread) { ${use} } else { sortline({ routes: ${routes} }).route("I want a refund"); }`,
+    ],
+  ];
+  await Promise.all(
+    testcases.map(async ([file, source]) => {
+      await writeFile(join(app, file), source);
+      const { stdout } = await run(process.execPath, [file], { cwd: app });
+      assert.equal(stdout.trim(), "refund", file);
+    }),
+  );
+});
+
+test("the installed types check an app", async () => {
+  const source = (name: string) => `import { sortline, intent, type Decision } from "sortline";
+    const router = sortline({ routes: [{ name: "refund", when: intent.like("I want a refund") }] });
+    const decision: Decision<"${name}"> = router.route("I want a refund");`;
+  await Promise.all([
+    writeFile(join(app, "right.mts"), source("refund")),
+    writeFile(join(app, "wrong.mts"), source("refnud")),
+  ]);
+  const tsc = join(root, "node_modules/typescript/bin/tsc");
+  // Without the types of Node or skipLibCheck: the package may not lean on either.
+  const check = (file: string) =>
+    run(process.execPath, [tsc, "--noEmit", "--strict", "--module", "nodenext", "--types", "", file], {
+      cwd: app,
+    });
+  await Promise.all([
+    check("right.mts"),
+    assert.rejects(check("wrong.mts"), ({ stdout }) => {
+      assert.match(stdout, /^wrong\.mts.*"refund".*"refnud"/s);
+      return true;
+    }),
+  ]);
+});
+
+test("an app with clashing routes does not start, and says why", async () => {
+  await writeFile(
+    join(app, "clash.mjs"),
+    `import { sortline, intent } from "sortline";
+    sortline({ routes: [
+      { name: "welcome", when: intent.like("user says hello") },
+      { name: "greeting", when: intent.like("user says hi") },
+    ] });
+    console.log("started");`,
+  );
+  await assert.rejects(run(process.execPath, ["clash.mjs"], { cwd: app }), ({ code, stdout, stderr }) => {
+    assert.equal(code, 1);
+    assert.equal(stdout, "");
+    assert.match(stderr, /SortlineConfigError: Routes "welcome" and "greeting" clash/);
+    return true;
+  });
+});

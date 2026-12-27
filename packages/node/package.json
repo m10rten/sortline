@@ -1,0 +1,49 @@
+{
+  "name": "sortline",
+  "version": "0.0.0",
+  "description": "Lightweight language-based intent classification, rule evaluation and conditional routing - without LLMs.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/m10rten/sortline.git",
+    "directory": "packages/node"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "native.cjs"
+  ],
+  "napi": {
+    "binaryName": "sortline",
+    "targets": [
+      "aarch64-apple-darwin",
+      "x86_64-apple-darwin",
+      "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "aarch64-unknown-linux-musl",
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ]
+  },
+  "scripts": {
+    "build": "npm run build:addon && npm run build:js",
+    "build:addon": "napi build --platform --release --js native.cjs --dts native.d.cts",
+    "build:js": "tsc -p tsconfig.build.json",
+    "test": "tsc && node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.13.0",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}

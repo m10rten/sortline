@@ -1,0 +1,13 @@
+[package]
+name = "sortline"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "Lightweight language-based intent classification, rule evaluation and conditional routing - without LLMs."
+repository = "https://github.com/m10rten/sortline"
+readme = "../../README.md"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
